@@ -1,0 +1,75 @@
+import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
+
+const ease = [0.16, 1, 0.3, 1] as const;
+
+/** Scroll-triggered fade/translate reveal. Respects reduced motion. */
+export function Reveal({
+  children,
+  delay = 0,
+  y = 28,
+  className = "",
+  as = "div",
+}: {
+  children: ReactNode;
+  delay?: number;
+  y?: number;
+  className?: string;
+  as?: "div" | "li" | "article" | "p" | "span";
+}) {
+  const reduce = useReducedMotion();
+  const Tag = motion[as];
+  return (
+    <Tag
+      className={className}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+      transition={{ duration: 0.9, delay, ease }}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+/** Headline revealed line-by-line from a mask. The observed element is the (unclipped) wrapper. */
+export function MaskLines({
+  lines,
+  className = "",
+  delay = 0,
+  onMount = false,
+}: {
+  lines: string[];
+  className?: string;
+  delay?: number;
+  /** animate on mount (hero) instead of on scroll */
+  onMount?: boolean;
+}) {
+  const reduce = useReducedMotion();
+  const wrapper = {
+    hidden: {},
+    show: {},
+  };
+  const line = {
+    hidden: { y: "108%" },
+    show: (i: number) => ({ y: 0, transition: { duration: 1.1, delay: delay + i * 0.09, ease } }),
+  };
+  return (
+    <motion.span
+      className={`block ${className}`}
+      variants={wrapper}
+      initial={reduce ? "show" : "hidden"}
+      {...(onMount
+        ? { animate: "show" }
+        : { whileInView: "show", viewport: { once: true, margin: "0px 0px -10% 0px" } })}
+    >
+      {lines.map((text, i) => (
+        <span key={text} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+          <motion.span className="block" variants={line} custom={i}>
+            {text}
+          </motion.span>
+        </span>
+      ))}
+    </motion.span>
+  );
+}

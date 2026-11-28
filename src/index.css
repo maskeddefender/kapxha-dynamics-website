@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  /* Nitimaan palette — one accent (industrial orange), used sparingly */
+  --color-ink: #0a0b0c;
+  --color-coal: #101214;
+  --color-graphite: #1a1d20;
+  --color-steel: #2a2e33;
+  --color-line: rgb(236 235 230 / 0.14);
+  --color-ash: #8b9097;
+  --color-fog: #b9bcc0;
+  --color-bone: #ecebe6;
+  --color-accent: #e8541a;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100svh;
+  overflow-x: hidden;
+}
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 1560px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  .display-xl {
+    font-size: clamp(2.5rem, 8.4vw, 8.5rem);
+    line-height: 0.93;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .display-lg {
+    font-size: clamp(2.1rem, 5.4vw, 5.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+  }
+  .display-md {
+    font-size: clamp(1.75rem, 3.2vw, 3rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+  .lead {
+    font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+    line-height: 1.55;
+    color: var(--color-fog);
+    max-width: 44ch;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ash);
+  }
+  .eyebrow-accent::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--color-accent);
+    margin-right: 0.7rem;
+    vertical-align: 0.04em;
+  }
+  .rule {
+    border-top: 1px solid var(--color-line);
+  }
+}
