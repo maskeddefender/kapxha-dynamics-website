@@ -6,3 +6,6 @@ dist
 .env.*
 .vercel
 e2e/.out
+
+# private client material (decks, pitch, call notes) — never publish
+docs/

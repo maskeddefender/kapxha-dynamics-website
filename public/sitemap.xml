@@ -1,22 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nitimaan-website.vercel.app/</loc><priority>1.0</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/technology</loc><priority>0.9</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/technology/uas</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/technology/flight</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/technology/control</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/technology/software</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/technology/engineering</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/solutions</loc><priority>0.9</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/solutions/inspection</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/solutions/agriculture</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/solutions/mapping</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/solutions/response</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/solutions/logistics</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/solutions/defence</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/research</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/company</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/newsroom</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/join-us</loc><priority>0.7</priority></url>
-  <url><loc>https://nitimaan-website.vercel.app/contact</loc><priority>0.7</priority></url>
+  <url><loc>https://nitimaan-website.vercel.app/</loc></url>
+  <url><loc>https://nitimaan-website.vercel.app/technology</loc></url>
+  <url><loc>https://nitimaan-website.vercel.app/technology/autonomous-mind</loc></url>
+  <url><loc>https://nitimaan-website.vercel.app/technology/portable-interceptor</loc></url>
+  <url><loc>https://nitimaan-website.vercel.app/technology/tactical-rover</loc></url>
+  <url><loc>https://nitimaan-website.vercel.app/technology/nano-swarm</loc></url>
+  <url><loc>https://nitimaan-website.vercel.app/about</loc></url>
+  <url><loc>https://nitimaan-website.vercel.app/join-us</loc></url>
+  <url><loc>https://nitimaan-website.vercel.app/contact</loc></url>
 </urlset>

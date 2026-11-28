@@ -4,9 +4,9 @@ import { ButtonLink } from "../components/Button";
 import { media } from "../content/media";
 
 export function CtaBand({
-  eyebrow = "Join Nitimaan",
+  eyebrow = "Join Kapxha Dynamics",
   lines = ["Build What", "Comes Next."],
-  body = "We are looking for engineers, researchers, designers and technology enthusiasts who want to work on difficult problems and see them fly.",
+  body = "We are looking for engineers, researchers and designers who want to give machines a mind of their own.",
   cta = "Explore Careers",
   to = "/join-us",
 }: {
@@ -17,12 +17,12 @@ export function CtaBand({
   to?: string;
 }) {
   return (
-    <section data-theme="dark" className="relative isolate overflow-hidden border-t border-line py-32 md:py-52">
+    <section className="relative isolate overflow-hidden border-t border-line py-28 md:py-48">
       <div className="absolute inset-0 -z-20">
         <Media slot={media.careers.culture} />
       </div>
-      <div className="absolute inset-0 -z-10 bg-ink/70" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-transparent to-ink/60" />
+      <div className="absolute inset-0 -z-10 bg-ink/60" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-transparent to-ink" />
       <div className="shell">
         <Reveal>
           <p className="eyebrow eyebrow-accent mb-8 !text-bone/80">{eyebrow}</p>

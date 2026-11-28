@@ -1,13 +1,12 @@
-/* Runs before first paint so the page never flashes the wrong theme. */
+/* Runs before first paint so the page never flashes the wrong theme.
+   Light (warm white) is the brand default; a visitor's own choice wins. */
 (function () {
   var t;
   try {
-    t = localStorage.getItem("nitimaan-theme");
+    t = localStorage.getItem("kapxha-theme");
   } catch (e) {}
-  if (t !== "light" && t !== "dark") {
-    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  }
+  if (t !== "dark") t = "light";
   document.documentElement.setAttribute("data-theme", t);
   var m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute("content", t === "light" ? "#f4f3ee" : "#0a0b0c");
+  if (m) m.setAttribute("content", t === "light" ? "#f5f3ec" : "#070908");
 })();

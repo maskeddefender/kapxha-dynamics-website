@@ -7,22 +7,22 @@ import { media } from "../content/media";
 import { joinFaqs } from "../content/pages";
 import { positions, process, site, whyJoin, workAreas } from "../content/site";
 
-const applyHref = `mailto:${site.contact.careersEmail}?subject=${encodeURIComponent("General application — Nitimaan")}`;
+const applyHref = `mailto:${site.contact.email}?subject=${encodeURIComponent("General application — Kapxha Dynamics")}`;
 
 export function JoinUs() {
   usePageMeta(
-    "Join Us — Nitimaan",
-    "Work on hardware, software and intelligent systems at Nitimaan. Explore how we work, the areas we hire in, and how to apply.",
+    "Join Us — Kapxha Dynamics",
+    "Work on autonomy, robotics and edge AI at Kapxha Dynamics in Jaipur. How we work, the areas we hire in, and how to apply.",
   );
 
   return (
     <>
       {/* Hero */}
-      <section data-theme="dark" data-hero className="relative isolate flex min-h-[88svh] items-end overflow-hidden">
+      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden">
         <div className="absolute inset-0 -z-20">
           <Media slot={media.careers.hero} eager />
         </div>
-        <div className="absolute inset-0 -z-10 bg-ink/40" />
+        <div className="dotgrid absolute inset-0 -z-10 opacity-60" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
         <div className="shell w-full pb-16 pt-44 md:pb-24">
           <p className="eyebrow eyebrow-accent mb-8 !text-bone/80">Join Us</p>
@@ -46,9 +46,8 @@ export function JoinUs() {
           </Reveal>
           <Reveal className="md:col-span-8" delay={0.1}>
             <p className="display-md !font-normal">
-              We are building technology that brings together hardware, software, and intelligent systems. We are
-              looking for people who enjoy solving difficult engineering problems and turning ambitious ideas into
-              real-world capabilities.
+              We are giving machines the ability to perceive, decide and act on their own. We are looking for people
+              who enjoy solving difficult engineering problems and proving the answers in the real world.
             </p>
           </Reveal>
         </div>
@@ -58,12 +57,12 @@ export function JoinUs() {
       <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="why">
         <div className="shell">
           <h2 id="why" className="display-md mb-14 max-w-[18ch]">
-            Why join Nitimaan
+            Why join Kapxha
           </h2>
           <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
             {whyJoin.map((w, i) => (
               <Reveal as="li" key={w.title} delay={i * 0.07} className="bg-ink">
-                <div className="flex h-full min-h-[12rem] flex-col justify-between gap-10 p-6 sm:min-h-[17rem] sm:p-7 transition-colors duration-500 hover:bg-graphite/60">
+                <div className="flex h-full min-h-[12rem] flex-col justify-between gap-10 p-6 sm:min-h-[17rem] sm:p-7 spotlight">
                   <span className="eyebrow">0{i + 1}</span>
                   <div>
                     <h3 className="text-[1.35rem] font-medium leading-snug tracking-tight">{w.title}</h3>
@@ -140,7 +139,7 @@ export function JoinUs() {
                 </div>
                 <div className="flex flex-col items-start justify-end gap-4 md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9">
                   <ButtonLink to={applyHref}>General Application</ButtonLink>
-                  <p className="eyebrow">{site.contact.careersEmail}</p>
+                  <p className="eyebrow break-all !normal-case">{site.contact.email}</p>
                 </div>
               </div>
             </Reveal>
@@ -181,19 +180,19 @@ export function JoinUs() {
       </section>
 
       {/* Final CTA */}
-      <section data-theme="dark" className="relative isolate overflow-hidden border-t border-line py-32 md:py-48">
+      <section className="relative isolate overflow-hidden border-t border-line py-32 md:py-48">
         <div className="absolute inset-0 -z-20">
           <Media slot={media.careers.culture} />
         </div>
-        <div className="absolute inset-0 -z-10 bg-ink/75" />
+        <div className="absolute inset-0 -z-10 bg-ink/70" />
         <div className="shell">
           <h2 className="display-lg max-w-[14ch]">
             <MaskLines lines={["Ready to build", "what comes next?"]} />
           </h2>
           <Reveal delay={0.15} className="mt-12 flex flex-wrap gap-3">
             <ButtonLink to={applyHref}>Apply Now</ButtonLink>
-            <ButtonLink to="/research" variant="outline">
-              Read our research
+            <ButtonLink to="/about" variant="outline">
+              About us
             </ButtonLink>
           </Reveal>
         </div>

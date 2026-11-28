@@ -23,9 +23,12 @@ const Arrow = () => (
 
 const base =
   "group inline-flex items-center gap-3 whitespace-nowrap text-[0.95rem] font-medium transition-colors duration-300";
+/* the fill wipes in from the left on hover */
+const wipe =
+  "relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:transition-transform before:duration-500 before:ease-[var(--ease-out-expo)] hover:before:scale-x-100 focus-visible:before:scale-x-100";
 const variants = {
-  solid: "bg-bone text-ink px-6 py-3.5 hover:bg-accent",
-  outline: "border border-bone/35 text-bone px-6 py-3.5 hover:border-bone hover:bg-bone/10",
+  solid: `${wipe} bg-bone text-ink px-6 py-3.5 before:bg-accent`,
+  outline: `${wipe} border border-bone/35 text-bone px-6 py-3.5 before:bg-bone hover:border-bone hover:text-ink focus-visible:text-ink`,
   text: "relative text-bone border-b border-bone/40 pb-1 after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] hover:border-accent hover:text-accent",
 } as const;
 

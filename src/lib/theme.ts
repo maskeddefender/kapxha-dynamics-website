@@ -1,63 +1,46 @@
 import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
-const KEY = "nitimaan-theme";
+const KEY = "kapxha-theme";
+export const THEME_COLOR: Record<Theme, string> = { light: "#f5f3ec", dark: "#070908" };
 const listeners = new Set<() => void>();
 
 const root = () => document.documentElement;
 
 export function getTheme(): Theme {
-  return root().getAttribute("data-theme") === "light" ? "light" : "dark";
-}
-
-function stored(): Theme | null {
-  try {
-    const v = localStorage.getItem(KEY);
-    return v === "light" || v === "dark" ? v : null;
-  } catch {
-    return null;
-  }
+  return root().getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
 
 function apply(next: Theme) {
   root().setAttribute("data-theme", next);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f4f3ee" : "#0a0b0c");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[next]);
   listeners.forEach((l) => l());
 }
 
-/** Switch theme with a smooth crossfade (View Transitions, or a CSS fallback). */
-export function setTheme(next: Theme, persist = true) {
+/**
+ * Switch theme. With View Transitions the new colours open as a circle from
+ * `origin`; elsewhere they cross-fade. Instant under reduced motion.
+ */
+export function setTheme(next: Theme, origin?: { x: number; y: number }) {
   if (next === getTheme()) return;
-  if (persist) {
-    try {
-      localStorage.setItem(KEY, next);
-    } catch {
-      /* storage unavailable (private mode) — theme still applies for this visit */
-    }
+  try {
+    localStorage.setItem(KEY, next);
+  } catch {
+    /* storage unavailable (private mode) — theme still applies for this visit */
   }
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
-  if (vt && !reduce) {
-    vt.call(document, () => apply(next));
-  } else if (!reduce) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply(next);
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (doc.startViewTransition) {
+    if (origin) {
+      root().style.setProperty("--vt-x", `${origin.x}px`);
+      root().style.setProperty("--vt-y", `${origin.y}px`);
+    }
+    doc.startViewTransition(() => apply(next));
+  } else {
     root().classList.add("theme-fade");
     apply(next);
-    window.setTimeout(() => root().classList.remove("theme-fade"), 650);
-  } else {
-    apply(next);
+    window.setTimeout(() => root().classList.remove("theme-fade"), 700);
   }
-}
-
-export const toggleTheme = () => setTheme(getTheme() === "dark" ? "light" : "dark");
-
-/** Follow the OS setting until the visitor makes an explicit choice. */
-export function watchSystemTheme() {
-  const mq = window.matchMedia("(prefers-color-scheme: light)");
-  const on = () => {
-    if (!stored()) setTheme(mq.matches ? "light" : "dark", false);
-  };
-  mq.addEventListener("change", on);
-  return () => mq.removeEventListener("change", on);
 }
 
 const subscribe = (cb: () => void) => {
@@ -65,4 +48,4 @@ const subscribe = (cb: () => void) => {
   return () => listeners.delete(cb);
 };
 
-export const useTheme = (): Theme => useSyncExternalStore(subscribe, getTheme, () => "dark");
+export const useTheme = (): Theme => useSyncExternalStore(subscribe, getTheme, () => "light");

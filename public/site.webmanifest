@@ -1,10 +1,16 @@
 {
-  "name": "Nitimaan",
-  "short_name": "Nitimaan",
-  "description": "Indian drone and autonomous systems company.",
+  "name": "Kapxha Dynamics",
+  "short_name": "Kapxha",
+  "description": "The cognitive core for autonomous systems.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0a0b0c",
-  "theme_color": "#0a0b0c",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "background_color": "#f5f3ec",
+  "theme_color": "#f5f3ec",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

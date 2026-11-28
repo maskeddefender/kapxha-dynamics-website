@@ -51,11 +51,12 @@ export function PageHero({
   tall?: boolean;
 }) {
   return (
-    <section data-theme="dark" data-hero className={`relative isolate flex items-end overflow-hidden ${tall ? "min-h-[88svh]" : "min-h-[74svh]"}`}>
+    <section className={`relative isolate flex items-end overflow-hidden ${tall ? "min-h-[88svh]" : "min-h-[74svh]"}`}>
       <div className="absolute inset-0 -z-20">
         <Media slot={slot} eager />
       </div>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/20" />
+      <div className="dotgrid absolute inset-0 -z-10 opacity-60" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-transparent" />
       <div className="shell w-full pb-14 pt-40 md:pb-24">
         {crumbs && <Breadcrumbs items={crumbs} />}
         <p className="eyebrow eyebrow-accent mb-7 !text-bone/80">{eyebrow}</p>

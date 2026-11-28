@@ -1,84 +1,82 @@
 import { PageHero, SectionHead } from "../components/PageHero";
 import { Reveal } from "../components/Reveal";
-import { Schematic } from "../components/Schematic";
-import { StackDiagram } from "../components/StackDiagram";
 import { SceneCard } from "../components/SceneCard";
-import { Steps } from "../components/Steps";
 import { ButtonLink } from "../components/Button";
+import { Cognition } from "../sections/Cognition";
 import { CtaBand } from "../sections/CtaBand";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { media } from "../content/media";
-import { buildProcess } from "../content/pages";
-import { technology } from "../content/site";
+import { platforms, product, technology } from "../content/site";
 
 export function TechnologyHub() {
   usePageMeta(
-    "Technology — Nitimaan",
-    "Unmanned aerial systems, autonomous flight, intelligent control, drone software and advanced engineering, developed together as one system.",
+    "Technology — Kapxha Dynamics",
+    "ARISMONO, a hardware-agnostic cognitive layer for autonomous systems, and four portable systems built on it.",
   );
   return (
     <>
       <PageHero
         eyebrow="Technology"
-        lines={["One system.", "Five disciplines."]}
+        lines={["A mind for", "the machine."]}
         slot={media.technology.hero}
-        lead="An aircraft only works when its structure, electronics, control, software and autonomy are designed together. That is how we build."
+        lead={`${product.name} is a software-first cognitive core that installs onto existing hardware and runs on the platform itself.`}
       >
-        <ButtonLink to="#disciplines" variant="outline">
-          Explore the disciplines
+        <ButtonLink to="#systems" variant="outline">
+          See the four systems
         </ButtonLink>
       </PageHero>
 
-      <section className="bg-ink py-28 md:py-40">
+      <section className="bg-ink py-24 md:py-40">
         <div className="shell grid gap-10 md:grid-cols-12">
           <Reveal className="md:col-span-3">
             <p className="eyebrow">Our approach</p>
           </Reveal>
-          <Reveal className="md:col-span-8" delay={0.1}>
-            <p className="display-md !font-normal text-bone/95">
-              We do not treat hardware, software and intelligence as separate products. Each decision in one layer
-              changes what is possible in the others, so the same engineers work across all of them.
-            </p>
-          </Reveal>
+          <div className="md:col-span-8">
+            <Reveal delay={0.1}>
+              <p className="display-md !font-normal text-bone/95">
+                Others construct customised hardware. We build virtually trained minds, and decouple hardware from
+                autonomy.
+              </p>
+            </Reveal>
+            <Reveal delay={0.16} className="mt-8">
+              <p className="lead">{product.body}</p>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      <section className="border-t border-line bg-ink py-28 md:py-40" aria-labelledby="anatomy">
+      <Cognition link={false} />
+
+      <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="platforms">
         <div className="shell">
-          <SectionHead
-            id="anatomy"
-            eyebrow="Anatomy of an aircraft"
-            lines={["Where each discipline", "meets the airframe."]}
-            lead="Hover or focus a discipline to see where it shows up in the aircraft."
-          />
-          <Schematic />
+          <SectionHead id="platforms" eyebrow="Platform agnostic" lines={["One core.", "Any body."]} />
+          <ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {platforms.map((p, i) => (
+              <Reveal as="li" key={p.code} delay={i * 0.07} className="bg-ink">
+                <div className="spotlight flex h-full min-h-[11rem] flex-col justify-between gap-8 p-6 md:p-8">
+                  <span className="text-[2rem] font-medium tracking-tight md:text-[2.4rem]">{p.code}</span>
+                  <span className="text-[0.97rem] text-fog">{p.title}</span>
+                </div>
+              </Reveal>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="border-t border-line bg-coal py-28 md:py-40" aria-labelledby="stack">
+      <section id="systems" className="scroll-mt-16 border-t border-line bg-coal py-24 md:py-36" aria-labelledby="systems-h">
         <div className="shell">
-          <SectionHead
-            id="stack"
-            eyebrow="System stack"
-            lines={["Layers that", "depend on each other."]}
-            lead="From the engineering foundation to the operator, every layer relies on the one below it."
-          />
-          <StackDiagram />
-        </div>
-      </section>
-
-      <section id="disciplines" className="scroll-mt-16 border-t border-line bg-ink py-28 md:py-40" aria-labelledby="disciplines-h">
-        <div className="shell">
-          <SectionHead id="disciplines-h" eyebrow="Disciplines" lines={["Explore each", "area in depth."]} />
-          <ul className="grid gap-x-6 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
+          <SectionHead id="systems-h" eyebrow="Systems" lines={["Four portable", "systems."]} />
+          <ul className="grid gap-x-6 gap-y-16 md:grid-cols-2">
             {technology.map((t, i) => (
-              <Reveal as="li" key={t.id} delay={(i % 3) * 0.08}>
+              <Reveal as="li" key={t.id} delay={(i % 2) * 0.1}>
                 <SceneCard
                   to={`/technology/${t.id}`}
                   index={t.index}
                   title={t.title}
                   body={t.body}
                   slot={media.technology[t.media]}
+                  tag={t.kicker}
+                  aspect="aspect-[16/10]"
                 />
               </Reveal>
             ))}
@@ -86,17 +84,10 @@ export function TechnologyHub() {
         </div>
       </section>
 
-      <section className="border-t border-line bg-coal py-28 md:py-40" aria-labelledby="process">
-        <div className="shell">
-          <SectionHead id="process" eyebrow="How we build" lines={["From concept", "to flight."]} />
-          <Steps items={buildProcess} tone="coal" />
-        </div>
-      </section>
-
       <CtaBand
         eyebrow="Talk to us"
-        lines={["Have a mission", "in mind?"]}
-        body="Tell us what you want an aircraft to do. We will tell you honestly how we would approach it."
+        lines={["Have a platform", "that needs a mind?"]}
+        body="Tell us about your hardware and your mission. We will tell you how we would approach it."
         cta="Contact Us"
         to="/contact"
       />

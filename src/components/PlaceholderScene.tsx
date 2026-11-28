@@ -3,7 +3,10 @@ import { useEffect, useRef } from "react";
 export type SceneKind = "terrain" | "grid" | "orbit" | "contours" | "path";
 
 /** Colours are read from the active theme (CSS variables) so scenes match light and dark. */
-const PAL = { ink: "10,11,12", bone: "236,235,230", accent: "232,84,26", glow: "60,66,74", glowAlpha: 0.35 };
+const PAL = { ink: "245,243,236", bone: "11,13,12", accent: "10,107,49", glow: "255,255,255", glowAlpha: 0.75, boost: 1.8 };
+
+/** Line colour at a given strength, boosted where the theme needs more contrast. */
+const line = (a: number) => `rgba(${PAL.bone},${Math.min(1, a * PAL.boost)})`;
 
 type Palette = typeof PAL;
 
@@ -19,6 +22,7 @@ function readPalette(el: Element): Palette {
     accent: rgb("--rgb-accent", PAL.accent),
     glow: rgb("--rgb-glow", PAL.glow),
     glowAlpha: parseFloat(cs.getPropertyValue("--glow-alpha")) || PAL.glowAlpha,
+    boost: parseFloat(cs.getPropertyValue("--line-boost")) || PAL.boost,
   };
 }
 
@@ -47,7 +51,7 @@ function terrain(c: Ctx, w: number, h: number, t: number) {
     c.closePath();
     c.fillStyle = `rgb(${PAL.ink})`;
     c.fill();
-    c.strokeStyle = `rgba(${PAL.bone},${0.1 + 0.4 * p})`;
+    c.strokeStyle = line(0.1 + 0.4 * p);
     c.lineWidth = 1;
     c.stroke();
   }
@@ -61,7 +65,7 @@ function grid(c: Ctx, w: number, h: number, t: number) {
   for (let i = 0; i < 28; i++) {
     const p = ((i + (t * 0.18) % 1) / 28) % 1;
     const y = hy + Math.pow(p, 2.1) * (h - hy);
-    c.strokeStyle = `rgba(${PAL.bone},${0.04 + 0.22 * p})`;
+    c.strokeStyle = line(0.04 + 0.22 * p);
     c.beginPath();
     c.moveTo(0, y);
     c.lineTo(w, y);
@@ -70,7 +74,7 @@ function grid(c: Ctx, w: number, h: number, t: number) {
   // verticals converging
   for (let i = -24; i <= 24; i++) {
     const bx = vx + i * (w * 0.09);
-    c.strokeStyle = `rgba(${PAL.bone},${0.05 + 0.1 * (1 - Math.abs(i) / 24)})`;
+    c.strokeStyle = line(0.05 + 0.1 * (1 - Math.abs(i) / 24));
     c.beginPath();
     c.moveTo(vx + i * (w * 0.012), hy);
     c.lineTo(bx, h);
@@ -98,18 +102,18 @@ function orbit(c: Ctx, w: number, h: number, t: number) {
     c.save();
     c.translate(cx, cy);
     c.rotate(rot);
-    c.strokeStyle = `rgba(${PAL.bone},${0.08 + i * 0.025})`;
+    c.strokeStyle = line(0.08 + i * 0.025);
     c.beginPath();
     c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     c.stroke();
     const a = t * (0.25 + i * 0.05) + i * 1.3;
-    c.fillStyle = i === 4 ? `rgb(${PAL.accent})` : `rgba(${PAL.bone},0.7)`;
+    c.fillStyle = i === 4 ? `rgb(${PAL.accent})` : line(0.7);
     c.beginPath();
     c.arc(Math.cos(a) * rx, Math.sin(a) * ry, i === 4 ? 3.2 : 2, 0, Math.PI * 2);
     c.fill();
     c.restore();
   }
-  c.strokeStyle = `rgba(${PAL.bone},0.12)`;
+  c.strokeStyle = line(0.12);
   c.beginPath();
   c.moveTo(cx - R * 1.2, cy);
   c.lineTo(cx + R * 1.2, cy);
@@ -137,7 +141,7 @@ function contours(c: Ctx, w: number, h: number, t: number) {
         const y = ct.y + Math.sin(a) * r * n * 0.85;
         a === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
       }
-      c.strokeStyle = `rgba(${PAL.bone},${0.05 + 0.012 * (23 - i)})`;
+      c.strokeStyle = line(0.05 + 0.012 * (23 - i));
       c.stroke();
     }
   });
@@ -145,7 +149,7 @@ function contours(c: Ctx, w: number, h: number, t: number) {
 
 function path(c: Ctx, w: number, h: number, t: number) {
   c.lineWidth = 1;
-  c.fillStyle = `rgba(${PAL.bone},0.16)`;
+  c.fillStyle = line(0.16);
   const step = Math.max(28, Math.round(w / 30));
   for (let x = step; x < w; x += step)
     for (let y = step; y < h; y += step) c.fillRect(x, y, 1.5, 1.5);
@@ -164,7 +168,7 @@ function path(c: Ctx, w: number, h: number, t: number) {
     ];
   };
   c.setLineDash([3, 7]);
-  c.strokeStyle = `rgba(${PAL.bone},0.28)`;
+  c.strokeStyle = line(0.28);
   c.beginPath();
   for (let u = 0; u <= 1.001; u += 0.01) {
     const [x, y] = bez(u);
@@ -193,7 +197,7 @@ function path(c: Ctx, w: number, h: number, t: number) {
   c.stroke();
   // waypoints
   c.fillStyle = `rgb(${PAL.ink})`;
-  c.strokeStyle = `rgba(${PAL.bone},0.6)`;
+  c.strokeStyle = line(0.6);
   [0, 0.33, 0.66, 1].forEach((u) => {
     const [x, y] = bez(u);
     c.beginPath();

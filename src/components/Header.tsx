@@ -23,7 +23,6 @@ function Chevron({ open }: { open: boolean }) {
 }
 
 function MegaPanel({ item, id }: { item: NavItem; id: string }) {
-  const cols = (item.children?.length ?? 0) > 5 ? "lg:grid-cols-3" : "lg:grid-cols-2";
   return (
     <motion.div
       id={id}
@@ -44,10 +43,10 @@ function MegaPanel({ item, id }: { item: NavItem; id: string }) {
             View all {item.label.toLowerCase()} <span aria-hidden="true">→</span>
           </Link>
         </div>
-        <ul className={`grid gap-x-8 sm:grid-cols-2 lg:col-span-9 ${cols}`}>
+        <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-9">
           {item.children?.map((c) => (
             <li key={c.to}>
-              <Link to={c.to} className="group flex gap-4 border-t border-line py-4 transition-colors hover:bg-graphite/40">
+              <Link to={c.to} className="row-sweep group flex gap-4 border-t border-line px-2 py-5">
                 <span className="eyebrow w-6 shrink-0 pt-1">{c.index}</span>
                 <span>
                   <span className="block text-[1.05rem] font-medium tracking-tight transition-colors group-hover:text-accent">
@@ -66,29 +65,16 @@ function MegaPanel({ item, id }: { item: NavItem; id: string }) {
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const [overHero, setOverHero] = useState(false);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const { pathname } = useLocation();
 
-  // Transparent header sits over a dark hero: borrow the dark palette until it turns solid.
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 48);
-      const hero = document.querySelector("[data-hero]");
-      setOverHero(!!hero && hero.getBoundingClientRect().bottom > 72);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 48);
     onScroll();
-    // route content mounts after the exit transition; re-check shortly after navigation
-    const t = window.setTimeout(onScroll, 450);
-    const t2 = window.setTimeout(onScroll, 1100);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.clearTimeout(t);
-      window.clearTimeout(t2);
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
   useEffect(() => {
@@ -118,14 +104,12 @@ export function Header() {
   }, [open]);
 
   const solid = scrolled || open || menu !== null;
-  const onDark = !solid && overHero;
   const activeMenu = nav.find((n) => n.label === menu);
   const section = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
 
   return (
     <>
       <header
-        data-theme={onDark ? "dark" : undefined}
         onMouseLeave={() => setMenu(null)}
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
           solid ? "border-b border-line bg-ink/90 backdrop-blur-md" : "border-b border-transparent bg-transparent"
@@ -138,7 +122,7 @@ export function Header() {
           Skip to content
         </a>
         <div className="shell flex h-[4.5rem] items-center justify-between">
-          <Link to="/" aria-label="Nitimaan — home" className="inline-flex min-h-11 items-center text-bone">
+          <Link to="/" aria-label="Kapxha Dynamics — home" className="inline-flex min-h-11 items-center text-bone">
             <Logo />
           </Link>
 
@@ -189,7 +173,7 @@ export function Header() {
             <Link
               to="/contact"
               onMouseEnter={() => setMenu(null)}
-              className="border border-bone/35 px-5 py-3 text-[0.88rem] text-bone transition-colors duration-300 hover:border-bone hover:bg-bone hover:text-ink"
+              className="relative isolate overflow-hidden border border-bone/35 px-5 py-3 text-[0.88rem] text-bone transition-colors duration-300 before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-accent before:transition-transform before:duration-500 before:ease-[var(--ease-out-expo)] hover:border-accent hover:text-ink hover:before:scale-x-100"
             >
               Contact
             </Link>

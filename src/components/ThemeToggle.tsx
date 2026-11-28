@@ -1,4 +1,4 @@
-import { toggleTheme, useTheme } from "../lib/theme";
+import { setTheme, useTheme } from "../lib/theme";
 
 /** Sun/moon switch. Icons cross-rotate; the page itself crossfades (see lib/theme.ts). */
 export function ThemeToggle({ className = "" }: { className?: string }) {
@@ -7,10 +7,13 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        setTheme(next, { x: r.x + r.width / 2, y: r.y + r.height / 2 });
+      }}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className={`relative flex h-11 w-11 items-center justify-center text-bone transition-colors duration-300 hover:text-accent ${className}`}
+      className={`relative flex h-11 w-11 items-center justify-center rounded-full border border-transparent text-bone transition-[color,border-color,transform] duration-300 hover:rotate-12 hover:border-accent hover:text-accent ${className}`}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="absolute">
         <g

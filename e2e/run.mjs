@@ -1,28 +1,12 @@
-// Starts `vite preview` on a free local port, runs every e2e script, then shuts down.
+// Serves the production build with `vite preview` (in this process, so nothing is left behind),
+// runs every e2e script against it, then shuts down.
 // Usage: npm run test:e2e   (builds first). Needs: npx playwright install chromium
 import { spawn } from "node:child_process";
+import { preview } from "vite";
 
-const PORT = 4173;
-const base = `http://127.0.0.1:${PORT}`;
-const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], {
-  stdio: "ignore",
-});
-const stop = () => server.kill("SIGTERM");
-process.on("exit", stop);
-process.on("SIGINT", () => process.exit(130));
-
-for (let i = 0; i < 60; i++) {
-  try {
-    if ((await fetch(base)).ok) break;
-  } catch {
-    /* not up yet */
-  }
-  await new Promise((r) => setTimeout(r, 500));
-  if (i === 59) {
-    console.error("preview server did not start");
-    process.exit(1);
-  }
-}
+// takes the next free port if 4173 is busy
+const server = await preview({ preview: { host: "127.0.0.1", port: 4173 } });
+const base = server.resolvedUrls.local[0].replace(/\/$/, "");
 
 const only = process.argv[2]; // optional: routes | theme | layout
 let failed = false;
@@ -34,4 +18,5 @@ for (const name of ["routes", "theme", "layout"]) {
   );
   if (code !== 0) failed = true;
 }
+server.httpServer.close();
 process.exit(failed ? 1 : 0);

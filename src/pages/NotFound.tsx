@@ -5,7 +5,7 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import { nav } from "../content/site";
 
 export function NotFound() {
-  usePageMeta("Page not found — Nitimaan", "The page you were looking for could not be found.");
+  usePageMeta("Page not found — Kapxha Dynamics", "The page you were looking for could not be found.");
   // SPA hosts answer unknown URLs with 200, so tell crawlers not to index them.
   useEffect(() => {
     const m = document.createElement("meta");

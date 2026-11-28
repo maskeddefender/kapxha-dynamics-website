@@ -14,8 +14,8 @@ const field =
 
 export function Contact() {
   usePageMeta(
-    "Contact — Nitimaan",
-    "Get in touch with Nitimaan about partnerships, products and solutions, press or careers.",
+    "Contact — Kapxha Dynamics",
+    "Get in touch with Kapxha Dynamics in Jaipur about partnerships, technology, press or careers.",
   );
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -38,18 +38,17 @@ export function Contact() {
     }
 
     const type = inquiryTypes.find((t) => t.id === v("type")) ?? inquiryTypes[0];
-    const to = type.id === "careers" ? site.contact.careersEmail : type.id === "press" ? site.contact.pressEmail : site.contact.email;
     const lines = [v("message"), "", `— ${v("name")}`];
     if (v("org")) lines.push(`Organisation: ${v("org")}`);
     lines.push(`Reply to: ${v("email")}`);
     const body = lines.join("\n");
-    window.location.href = `mailto:${to}?subject=${encodeURIComponent(`${type.label} — ${v("name")}`)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${site.contact.email}?subject=${encodeURIComponent(`${type.label} — ${v("name")}`)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
 
   const err = (k: keyof Errors) =>
     errors[k] ? (
-      <p id={`${k}-err`} role="alert" className="mt-2 text-[0.85rem] text-accent">
+      <p id={`${k}-err`} role="alert" className="mt-2 text-[0.85rem] text-danger">
         {errors[k]}
       </p>
     ) : null;
@@ -62,9 +61,9 @@ export function Contact() {
     <>
       <PageHero
         eyebrow="Contact"
-        lines={["Let’s talk", "about flight."]}
+        lines={["Let’s talk", "autonomy."]}
         slot={media.contact.hero}
-        lead="Partnerships, products, press or careers — tell us what you have in mind."
+        lead="Partnerships, technology, press or careers — tell us what you have in mind."
       />
 
       <section className="bg-ink py-20 md:py-32">
@@ -73,21 +72,15 @@ export function Contact() {
             <Reveal>
               <h2 className="display-md">Reach us directly.</h2>
               <ul className="rule mt-10">
-                {[
-                  ["General", site.contact.email],
-                  ["Careers", site.contact.careersEmail],
-                  ["Press", site.contact.pressEmail],
-                ].map(([label, mail]) => (
-                  <li key={label} className="border-b border-line py-5">
-                    <p className="eyebrow">{label}</p>
-                    <a href={`mailto:${mail}`} className="inline-flex min-h-11 items-center break-all text-[1.05rem] hover:text-accent">
-                      {mail}
-                    </a>
-                  </li>
-                ))}
+                <li className="border-b border-line py-5">
+                  <p className="eyebrow">Email</p>
+                  <a href={`mailto:${site.contact.email}`} className="inline-flex min-h-11 items-center break-all text-[1.05rem] hover:text-accent">
+                    {site.contact.email}
+                  </a>
+                </li>
                 <li className="border-b border-line py-5">
                   <p className="eyebrow">Location</p>
-                  <p className="mt-1 text-[1.05rem] text-fog">{site.contact.location ?? "To be confirmed"}</p>
+                  <p className="mt-1 text-[1.05rem] text-fog">{site.contact.location}</p>
                 </li>
               </ul>
             </Reveal>
@@ -137,7 +130,7 @@ export function Contact() {
               <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="submit"
-                  className="group inline-flex min-h-12 items-center justify-center gap-3 bg-bone px-6 py-3.5 text-[0.95rem] font-medium text-ink transition-colors duration-300 hover:bg-accent"
+                  className="group inline-flex min-h-12 items-center justify-center gap-3 bg-bone px-6 py-3.5 text-[0.95rem] font-medium text-ink transition-colors duration-300 hover:bg-accent hover:text-ink"
                 >
                   Send message
                   <span aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-1">

@@ -21,53 +21,21 @@ export type MediaSlot = {
 };
 
 export const media = {
-  hero: {
-    video: null, // { mp4: "/media/hero/nitimaan-hero-loop.mp4", webm: "/media/hero/nitimaan-hero-loop.webm" }
-    image: null, // "/media/posters/nitimaan-hero-poster.jpg"
-    alt: "An autonomous aerial system in flight over open terrain.",
-    scene: "terrain",
+  technology: {
+    hero: { video: null, image: null, alt: "Autonomy software under test.", scene: "grid" },
+    mind: { image: null, alt: "Visual autonomy module.", scene: "path" },
+    interceptor: { image: null, alt: "Portable interceptor system.", scene: "orbit" },
+    rover: { image: null, alt: "Tactical ground rover.", scene: "terrain" },
+    swarm: { image: null, alt: "Nano drone swarm.", scene: "contours" },
   },
   about: {
-    image: null, // "/media/technology/about-engineering-bench.jpg"
-    alt: "Engineers integrating drone hardware on a workshop bench.",
-    scene: "grid",
-  },
-  technology: {
-    uas: { image: null, alt: "Unmanned aerial system on the test field.", scene: "terrain" },
-    flight: { image: null, alt: "Autonomous flight path over terrain.", scene: "path" },
-    control: { image: null, alt: "Flight controller hardware close-up.", scene: "grid" },
-    software: { image: null, alt: "Drone software and telemetry on screen.", scene: "contours" },
-    engineering: { image: null, alt: "Airframe components under inspection.", scene: "orbit" },
-    hero: { video: null, image: null, alt: "Aircraft systems under test.", scene: "grid" },
-  },
-  engineering: {
-    image: null, // "/media/research/engineering-hardware-closeup.jpg"
-    alt: "Close-up of drone electronics and structural components.",
-    scene: "grid",
-  },
-  applications: {
-    inspection: { image: null, alt: "Aerial inspection of infrastructure.", scene: "contours" },
-    agriculture: { image: null, alt: "Aerial view of farmland.", scene: "terrain" },
-    mapping: { image: null, alt: "Survey and mapping from the air.", scene: "path" },
-    response: { image: null, alt: "Aerial support for disaster response.", scene: "orbit" },
-    logistics: { image: null, alt: "A drone carrying a light payload along a route.", scene: "path" },
-    defence: { image: null, alt: "An aerial system operating in demanding terrain.", scene: "grid" },
-    hero: { video: null, image: null, alt: "Aerial systems at work in the field.", scene: "contours" },
-  },
-  research: {
-    hero: { video: null, image: null, alt: "Research flight test.", scene: "contours" },
-  },
-  company: {
-    hero: { video: null, image: null, alt: "The Nitimaan team and workshop.", scene: "terrain" },
-  },
-  newsroom: {
-    hero: { video: null, image: null, alt: "Nitimaan in the news.", scene: "orbit" },
+    hero: { video: null, image: null, alt: "The Kapxha Dynamics team at work.", scene: "terrain" },
   },
   contact: {
-    hero: { video: null, image: null, alt: "Aerial view of terrain at dusk.", scene: "terrain" },
+    hero: { video: null, image: null, alt: "Terrain contours seen from above.", scene: "contours" },
   },
   careers: {
-    hero: { video: null, image: null, alt: "The Nitimaan team at work.", scene: "orbit" },
+    hero: { video: null, image: null, alt: "Engineers at a test site.", scene: "orbit" },
     culture: { image: null, alt: "Engineers collaborating at a test site.", scene: "terrain" },
   },
 } as const;

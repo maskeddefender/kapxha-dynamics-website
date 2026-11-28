@@ -1,12 +1,12 @@
 import { useEffect } from "react";
+import { site } from "../content/site";
 
-const ORIGIN = "https://nitimaan-website.vercel.app"; // update when the final domain is live
 
 /** Sets title, description, canonical and Open Graph tags per page (client-side SEO basics). */
 export function usePageMeta(title: string, description: string) {
   useEffect(() => {
     document.title = title;
-    const url = ORIGIN + window.location.pathname.replace(/\/$/, "");
+    const url = site.url + window.location.pathname.replace(/\/$/, "");
     const set = (selector: string, attr: string, value: string) => {
       document.head.querySelector(selector)?.setAttribute(attr, value);
     };

@@ -1,4 +1,4 @@
-// Routes, navigation, forms and menus across desktop / tablet / mobile.
+// Routes, navigation, hero story, forms and menus across desktop / tablet / mobile.
 import { chromium } from "playwright";
 import fs from "node:fs";
 const BASE = process.env.E2E_BASE_URL ?? "http://127.0.0.1:4173";
@@ -9,8 +9,9 @@ const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); };
 const browser = await chromium.launch();
 const sizes = { desktop: [1440, 900], tablet: [820, 1180], mobile: [390, 844] };
-const routes = ["/", "/technology", "/technology/uas", "/technology/software", "/solutions", "/solutions/inspection", "/solutions/defence", "/research", "/research/story-placeholder-2", "/company", "/newsroom", "/join-us", "/contact", "/does-not-exist", "/technology/bogus", "/solutions/bogus"];
+const routes = ["/", "/technology", "/technology/autonomous-mind", "/technology/portable-interceptor", "/technology/tactical-rover", "/technology/nano-swarm", "/about", "/join-us", "/contact", "/does-not-exist", "/technology/bogus"];
 const slug = (r) => (r === "/" ? "home" : r.slice(1).replace(/\//g, "-"));
+const links = new Set();
 
 async function scrollAll(page) {
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -27,40 +28,95 @@ for (const [vp, [width, height]] of Object.entries(sizes)) {
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("requestfailed", (r) => errors.push("reqfail " + r.url()));
+    page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
     await page.goto(BASE + route, { waitUntil: "networkidle" });
     await page.waitForTimeout(1500);
     const tag = `${vp} ${route}`;
-    check(`${tag} no console/page errors`, errors.length === 0, errors.join(" | "));
+    check(`${tag} no console/page/network errors`, errors.length === 0, errors.join(" | "));
     check(`${tag} single h1`, (await page.locator("h1").count()) === 1, (await page.locator("h1").first().innerText().catch(() => "")).replace(/\n/g, " "));
     const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
     check(`${tag} no horizontal overflow`, ov.sw <= ov.cw + 1, `${ov.sw} vs ${ov.cw}`);
-    if (vp !== "tablet" || ["/", "/technology", "/solutions"].includes(route)) await shot(page, { path: `${OUT}/${vp}-${slug(route)}-top.png` });
+    await shot(page, { path: `${OUT}/${vp}-${slug(route)}-top.png` });
     await scrollAll(page);
     if (vp !== "tablet") await shot(page, { path: `${OUT}/${vp}-${slug(route)}-full.png`, fullPage: true });
-    const stuck = await page.evaluate(() => [...document.querySelectorAll("h1 .overflow-hidden > span, h2 .overflow-hidden > span")].filter((e) => Math.abs(new DOMMatrix(getComputedStyle(e).transform).f) > 1).map((e) => e.textContent));
+    // reveals take ~1.2s from the moment a headline scrolls into view: allow them to finish
+    const unsettled = () => [...document.querySelectorAll("h1 .overflow-hidden > span, h2 .overflow-hidden > span")].filter((e) => Math.abs(new DOMMatrix(getComputedStyle(e).transform).f) > 1).map((e) => e.textContent);
+    await page.waitForFunction(`(${unsettled})().length === 0`, null, { timeout: 4000 }).catch(() => {});
+    const stuck = await page.evaluate(unsettled);
     check(`${tag} headlines revealed`, stuck.length === 0, stuck.join(" | "));
-    const unnamed = await page.evaluate(() => [...document.querySelectorAll("a,button")].filter((e) => getComputedStyle(e).visibility !== "hidden" && !(e.innerText || e.getAttribute("aria-label") || "").trim()).length);
+    const unnamed = await page.evaluate(() => [...document.querySelectorAll("a,button")].filter((e) => getComputedStyle(e).visibility !== "hidden" && !(e.textContent || e.getAttribute("aria-label") || "").trim()).length);
     check(`${tag} links/buttons named`, unnamed === 0, `${unnamed}`);
-    const brokenLinks = await page.evaluate(() => [...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute("href")));
-    page.__links = brokenLinks;
-    results.__links = (results.__links ?? new Set()); brokenLinks.forEach((l) => results.__links.add(l));
+    const stale = await page.evaluate(() => (document.body.innerText.match(/Nitimaan(?! Mathur)|\.example\b/gi) ?? []).join(","));
+    check(`${tag} no old brand or placeholder addresses`, stale === "", stale);
+    (await page.evaluate(() => [...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute("href")))).forEach((l) => links.add(l));
     await page.close();
   }
   await ctx.close();
 }
 
-// every internal link resolves to a non-404 page
+// every internal link resolves to a real page; old addresses redirect
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const bad = [];
-  for (const l of results.__links) {
+  for (const l of links) {
     await page.goto(BASE + l, { waitUntil: "networkidle" });
     await page.waitForTimeout(250);
-    const t = await page.title();
-    if (/not found/i.test(t)) bad.push(l);
+    if (/not found/i.test(await page.title())) bad.push(l);
   }
-  check(`all ${results.__links.size} internal links resolve`, bad.length === 0, bad.join(", "));
+  check(`all ${links.size} internal links resolve`, bad.length === 0, bad.join(", "));
+  for (const [from, to] of [["/company", "/about"], ["/research", "/technology"], ["/research/x", "/technology"], ["/solutions/agriculture", "/technology"], ["/newsroom", "/"]]) {
+    await page.goto(BASE + from, { waitUntil: "networkidle" }); await page.waitForTimeout(500);
+    check(`${from} redirects to ${to}`, new URL(page.url()).pathname === to, new URL(page.url()).pathname);
+  }
+  await ctx.close();
+}
+
+// ---- hero: 3D story (software WebGL allowed so it also runs without a GPU)
+{
+  const gl = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
+  for (const [vp, [width, height]] of Object.entries({ desktop: [1440, 900], mobile: [390, 844] })) {
+    const ctx = await gl.newContext({ viewport: { width, height } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto(BASE + "/?hero=3d", { waitUntil: "networkidle" });
+    const ready = await page.waitForSelector('[data-hero-ready="true"]', { timeout: 30000 }).then(() => true, () => false);
+    check(`${vp} hero: 3D scene starts`, ready && (await page.locator("[data-hero] canvas").count()) === 1);
+    for (const [f, stage] of [[0, "0"], [0.46, "1"], [1, "2"]]) {
+      await page.evaluate((f) => { const s = document.querySelector("[data-hero]"); window.scrollTo({ top: (s.offsetHeight - innerHeight) * f, behavior: "instant" }); }, f);
+      await page.waitForTimeout(1500);
+      const got = await page.locator("[data-stage]").getAttribute("data-stage");
+      const top = await page.locator("[data-stage]").evaluate((e) => Math.round(e.getBoundingClientRect().top));
+      const live = await page.locator("[data-hero-copy]:not([inert])").getAttribute("data-hero-copy");
+      check(`${vp} hero: scroll ${f} -> chapter ${stage}, pinned, one copy active`, got === stage && live === stage && Math.abs(top) <= 1, `stage=${got} copy=${live} top=${top}`);
+      await shot(page, { path: `${OUT}/${vp}-hero-${stage}.png` });
+    }
+    await page.getByRole("button", { name: /^Chapter 1/ }).click(); await page.waitForTimeout(2000);
+    check(`${vp} hero: chapter button jumps back`, (await page.locator("[data-stage]").getAttribute("data-stage")) === "0");
+    // leaving and returning must not leak canvases
+    await page.goto(BASE + "/about", { waitUntil: "networkidle" });
+    await page.locator('header a[aria-label$="home"]').click(); await page.waitForTimeout(2500);
+    check(`${vp} hero: exactly one canvas after navigating back`, (await page.locator("[data-hero] canvas").count()) === 1);
+    check(`${vp} hero: no errors`, errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+  await gl.close();
+}
+
+// ---- hero: still fallback (forced, reduced motion, and no WebGL)
+for (const [name, opts, url, init] of [
+  ["forced", {}, "/?hero=still", null],
+  ["reduced motion", { reducedMotion: "reduce" }, "/", null],
+  ["no WebGL", {}, "/", () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return String(t).startsWith("webgl") ? null : g.call(this, t, ...a); }; }],
+]) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+  const page = await ctx.newPage();
+  if (init) await page.addInitScript(init);
+  await page.goto(BASE + url, { waitUntil: "networkidle" }); await page.waitForTimeout(2500);
+  const info = await page.evaluate(() => ({ mode: document.querySelector("[data-hero]").dataset.hero, imgs: [...document.querySelectorAll("[data-hero] img")].map((i) => i.naturalWidth > 0), canvas: document.querySelectorAll("[data-hero] canvas").length, heads: [...document.querySelectorAll("[data-hero] h1, [data-hero] h2")].length }));
+  check(`hero still (${name}): images load, all three chapters shown, no canvas`, info.mode === "still" && info.canvas === 0 && info.heads === 3 && info.imgs.length === 3 && info.imgs.every(Boolean), JSON.stringify(info));
   await ctx.close();
 }
 
@@ -68,139 +124,103 @@ for (const [vp, [width, height]] of Object.entries(sizes)) {
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  await page.goto(BASE, { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
-
+  await page.goto(BASE + "/about", { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
   const nav = page.locator('header nav[aria-label="Primary"]');
-  // mega menus
+  const labels = (await nav.locator(":scope > a, :scope > div > button").allInnerTexts()).map((t) => t.trim());
+  check("header shows exactly the four pages", labels.join("|") === "Technology|About Us|Join Us|Contact", labels.join("|"));
+
+  const text = await page.locator("main").innerText();
+  const names = ["Nitimaan Mathur", "Bhavik Jain", "Gulshan Sharma", "Gaurav Gupta", "Aashima Mathur", "Kapxha Dynamics Private Limited", "DIPP169920"];
+  const missing = names.filter((n) => !text.includes(n));
+  check("About lists the team and company details, spelled as in the deck", missing.length === 0, missing.join(", "));
+  check("About shows no team photographs", (await page.locator("section[aria-labelledby=team] img").count()) === 0);
+
   await nav.getByRole("button", { name: /Technology/ }).hover(); await page.waitForTimeout(600);
-  check("Technology mega menu opens on hover", (await page.locator("#menu-Technology a").count()) === 6 /* view all + 5 */);
-  await shot(page, { path: `${OUT}/desktop-megamenu-tech.png` });
+  check("Technology mega menu opens with 4 systems", (await page.locator("#menu-Technology ul a").count()) === 4);
+  await shot(page, { path: `${OUT}/desktop-megamenu.png` });
   await page.keyboard.press("Escape"); await page.waitForTimeout(500);
   check("Escape closes mega menu", (await page.locator("#menu-Technology").count()) === 0);
-  await nav.getByRole("button", { name: /Solutions/ }).click(); await page.waitForTimeout(600);
-  check("Solutions mega menu opens on click with 6 links", (await page.locator("#menu-Solutions ul a").count()) === 6);
-  await shot(page, { path: `${OUT}/desktop-megamenu-solutions.png` });
-  await page.locator("#menu-Solutions").getByRole("link", { name: /Agriculture/ }).click(); await page.waitForTimeout(1400);
-  check("mega menu link navigates to /solutions/agriculture", new URL(page.url()).pathname === "/solutions/agriculture");
-  check("mega menu closes after navigation", (await page.locator("#menu-Solutions").count()) === 0);
-  check("section nav marked active (underline) on detail page", (await nav.getByRole("button", { name: /Solutions/ }).evaluate((e) => getComputedStyle(e).color)) !== "");
+  await nav.getByRole("button", { name: /Technology/ }).click(); await page.waitForTimeout(600);
+  await page.locator("#menu-Technology").getByRole("link", { name: /Tactical Rover/ }).click(); await page.waitForTimeout(1400);
+  check("mega menu link navigates and closes", new URL(page.url()).pathname === "/technology/tactical-rover" && (await page.locator("#menu-Technology").count()) === 0);
+  check("breadcrumb present on detail", (await page.locator('nav[aria-label="Breadcrumb"] a').first().innerText()).toLowerCase() === "technology");
+  await page.getByRole("link", { name: /Next system/ }).scrollIntoViewIfNeeded();
+  await page.getByRole("link", { name: /Next system/ }).click(); await page.waitForTimeout(1400);
+  check("next system -> nano swarm", new URL(page.url()).pathname === "/technology/nano-swarm");
+  check("last system has no 'Next' link", (await page.getByRole("link", { name: /Next system/ }).count()) === 0);
 
-  // header Contact -> /contact
-  await nav.getByRole("link", { name: "Contact" }).click(); await page.waitForTimeout(1300);
-  check("header Contact -> /contact", new URL(page.url()).pathname === "/contact");
-  check("title updated on Contact", (await page.title()).startsWith("Contact"));
+  // ARISMONO loop
+  await page.goto(BASE + "/technology", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
+  const rows = page.locator("section[aria-labelledby=arismono] ol button");
+  check("ARISMONO lists six layers", (await rows.count()) === 6);
+  await rows.nth(3).scrollIntoViewIfNeeded(); await rows.nth(3).hover(); await page.waitForTimeout(900);
+  check("hovering a layer selects it", (await rows.nth(3).getAttribute("aria-expanded")) === "true" && (await page.locator("[data-active]").getAttribute("data-active")) === "3");
+  await page.waitForTimeout(3500);
+  check("selection stays put once the visitor takes over", (await page.locator("[data-active]").getAttribute("data-active")) === "3");
+  await shot(page, { path: `${OUT}/desktop-arismono.png` });
 
-  // scroll progress bar exists
-  await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" })); await page.waitForTimeout(400);
-  const prog = await page.evaluate(() => { const e = document.querySelector("body > div > div[aria-hidden='true'].fixed, #root div.fixed.h-0\\.5"); return e ? getComputedStyle(e).transform : null; });
-  check("scroll progress bar present", prog !== null, String(prog));
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  // systems panels on home
+  await page.goto(BASE + "/?hero=still", { waitUntil: "networkidle" }); await page.waitForTimeout(1000);
+  const panels = page.locator("#systems article");
+  await panels.nth(2).scrollIntoViewIfNeeded(); await panels.nth(2).hover(); await page.waitForTimeout(1200);
+  const g = await panels.evaluateAll((els) => els.map((e) => +getComputedStyle(e).flexGrow));
+  check("4 system panels; hovered one opens", g.length === 4 && g[2] > g[0] && g[2] > g[3], g.join(","));
+  const clipped = await page.evaluate(() => [...document.querySelectorAll("#systems article h3")].filter((h) => { const a = h.closest("article").getBoundingClientRect(), r = h.getBoundingClientRect(); return r.right > a.right + 1 || r.left < a.left - 1 || r.bottom > a.bottom + 1 || r.top < a.top - 1; }).map((h) => h.textContent));
+  check("system panel titles not clipped", clipped.length === 0, clipped.join(" | "));
+  await shot(page, { path: `${OUT}/desktop-systems.png` });
 
-  // contact form validation
+  // contact form
+  await page.goto(BASE + "/contact", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
   await page.getByRole("button", { name: /Send message/ }).click(); await page.waitForTimeout(300);
   check("empty contact form shows 3 alerts", (await page.locator('form [role="alert"]').count()) === 3);
   check("first invalid field focused", (await page.evaluate(() => document.activeElement?.id)) === "name");
   await page.fill("#name", "Test User"); await page.fill("#email", "not-an-email"); await page.fill("#message", "short");
   await page.getByRole("button", { name: /Send message/ }).click(); await page.waitForTimeout(300);
-  check("invalid email + short message still flagged", (await page.locator('form [role="alert"]').count()) === 2);
-  check("aria-invalid set on email", (await page.locator("#email").getAttribute("aria-invalid")) === "true");
+  check("invalid email and short message still flagged", (await page.locator('form [role="alert"]').count()) === 2);
   await page.fill("#email", "test@example.com"); await page.fill("#message", "I would like to discuss a collaboration.");
-  await page.selectOption("#type", "partnership");
-  // capture the mailto without leaving the page
-  await page.evaluate(() => { window.__mailto = null; const d = Object.getOwnPropertyDescriptor(Location.prototype, "href"); });
-  const nav1 = page.waitForEvent("framenavigated", { timeout: 1500 }).catch(() => null);
-  await page.getByRole("button", { name: /Send message/ }).click();
-  await nav1; await page.waitForTimeout(500);
-  check("valid form: no validation alerts", (await page.locator('form [role="alert"]').count()) === 0);
-  check("valid form: confirmation status shown", (await page.locator('form [role="status"]').count()) === 1);
-  await shot(page, { path: `${OUT}/desktop-contact-sent.png` });
+  await page.getByRole("button", { name: /Send message/ }).click(); await page.waitForTimeout(800);
+  check("valid form: confirmation shown, no alerts", (await page.locator('form [role="status"]').count()) === 1 && (await page.locator('form [role="alert"]').count()) === 0);
 
   // FAQ
   await page.goto(BASE + "/join-us", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
-  const faqBtns = page.locator("#faq ~ div button[aria-expanded], section[aria-labelledby=faq] button[aria-expanded]");
-  check("FAQ has 4 items, first open", (await faqBtns.count()) === 4 && (await faqBtns.nth(0).getAttribute("aria-expanded")) === "true");
-  await faqBtns.nth(2).scrollIntoViewIfNeeded(); await faqBtns.nth(2).click(); await page.waitForTimeout(500);
-  check("FAQ opens clicked item and closes others", (await faqBtns.nth(2).getAttribute("aria-expanded")) === "true" && (await faqBtns.nth(0).getAttribute("aria-expanded")) === "false");
+  const faq = page.locator("section[aria-labelledby=faq] button[aria-expanded]");
+  await faq.nth(2).scrollIntoViewIfNeeded(); await faq.nth(2).click(); await page.waitForTimeout(500);
+  check("FAQ opens clicked item and closes others", (await faq.nth(2).getAttribute("aria-expanded")) === "true" && (await faq.nth(0).getAttribute("aria-expanded")) === "false");
 
-  // newsroom filters
-  await page.goto(BASE + "/newsroom", { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
-  const count = () => page.locator("#latest ~ div, section[aria-labelledby=latest]").first().locator("article").count();
-  check("newsroom shows 4 items by default", (await count()) === 4);
-  await page.getByRole("button", { name: "Press", exact: true }).click(); await page.waitForTimeout(500);
-  check("filter Press -> 1 item", (await count()) === 1);
-  check("filter button aria-pressed", (await page.getByRole("button", { name: "Press", exact: true }).getAttribute("aria-pressed")) === "true");
-  await page.getByRole("button", { name: "All", exact: true }).click(); await page.waitForTimeout(500);
-  check("filter All -> 4 items", (await count()) === 4);
-
-  // schematic interaction on technology hub
-  await page.goto(BASE + "/technology", { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
-  await page.locator("#anatomy").scrollIntoViewIfNeeded(); await page.waitForTimeout(1800);
-  const hot = () => page.evaluate(() => { const c = [...document.querySelectorAll("svg circle.fill-accent")][0]; return c ? c.getAttribute("cx") + "," + c.getAttribute("cy") : null; });
-  const h0 = await hot();
-  await page.getByRole("link", { name: /Advanced Engineering/ }).first().hover(); await page.waitForTimeout(500);
-  const h1 = await hot();
-  check("schematic hotspot moves when discipline hovered", h0 !== h1, `${h0} -> ${h1}`);
-  await shot(page, { path: `${OUT}/desktop-schematic.png` });
-
-  // tech detail prev/next
-  await page.goto(BASE + "/technology/control", { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
-  await page.getByRole("link", { name: /Next discipline/ }).scrollIntoViewIfNeeded();
-  await page.getByRole("link", { name: /Next discipline/ }).click(); await page.waitForTimeout(1400);
-  check("next discipline -> /technology/software", new URL(page.url()).pathname === "/technology/software");
-  check("breadcrumb present on detail", (await page.locator('nav[aria-label="Breadcrumb"] a').first().innerText()).toLowerCase() === "technology");
-  // first item has no prev, last has no next
-  await page.goto(BASE + "/technology/uas", { waitUntil: "networkidle" }); await page.waitForTimeout(800);
-  check("first discipline has no 'Previous' link", (await page.getByRole("link", { name: /Previous discipline/ }).count()) === 0);
-
-  // home links to new pages
-  await page.goto(BASE, { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
-  await page.getByRole("link", { name: "See all solutions" }).scrollIntoViewIfNeeded();
-  await page.getByRole("link", { name: "See all solutions" }).click(); await page.waitForTimeout(1300);
-  check("Home 'See all solutions' -> /solutions", new URL(page.url()).pathname === "/solutions");
-
-  // keyboard: skip link
-  await page.goto(BASE, { waitUntil: "networkidle" }); await page.keyboard.press("Tab");
+  await page.reload({ waitUntil: "networkidle" }); await page.keyboard.press("Tab");
   check("first Tab focuses skip link", (await page.evaluate(() => document.activeElement?.textContent)) === "Skip to content");
   await ctx.close();
 }
 
-// ---- tablet: hamburger (lg breakpoint), tablet+mobile menu accordion
+// ---- hamburger menu on phone and tablet
 for (const [vp, w, h] of [["mobile", 390, 844], ["tablet", 820, 1180]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true });
   const page = await ctx.newPage();
-  await page.goto(BASE, { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
+  await page.goto(BASE + "/about", { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
   check(`${vp}: desktop nav hidden`, !(await page.locator('header nav[aria-label="Primary"]').isVisible()));
   await page.getByRole("button", { name: "Open menu" }).tap(); await page.waitForTimeout(900);
   const menu = page.locator("#mobile-menu");
   const box = await menu.boundingBox();
   const bg = await menu.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, op: +getComputedStyle(e).opacity }));
-  check(`${vp}: menu fills viewport & opaque`, box.width >= w - 1 && box.height >= h - 1 && bg.op === 1 && bg.bg !== "rgba(0, 0, 0, 0)");
-  await shot(page, { path: `${OUT}/${vp}-menu.png` });
+  check(`${vp}: menu fills viewport and is opaque`, box.width >= w - 1 && box.height >= h - 1 && bg.op === 1 && bg.bg !== "rgba(0, 0, 0, 0)");
   await page.getByRole("button", { name: "Show Technology pages" }).tap(); await page.waitForTimeout(700);
-  check(`${vp}: Technology accordion expands`, (await page.getByRole("button", { name: "Hide Technology pages" }).getAttribute("aria-expanded")) === "true");
-  await shot(page, { path: `${OUT}/${vp}-menu-expanded.png` });
-  await menu.getByRole("link", { name: /Intelligent Control Systems/ }).tap(); await page.waitForTimeout(1500);
-  check(`${vp}: menu child link navigates & closes`, new URL(page.url()).pathname === "/technology/control" && (await page.locator("#mobile-menu").count()) === 0);
-  // Contact sits below links
+  await shot(page, { path: `${OUT}/${vp}-menu.png` });
+  await menu.getByRole("link", { name: /Portable Interceptor/ }).tap(); await page.waitForTimeout(1500);
+  check(`${vp}: menu child link navigates and closes`, new URL(page.url()).pathname === "/technology/portable-interceptor" && (await menu.count()) === 0);
   await page.getByRole("button", { name: "Open menu" }).tap(); await page.waitForTimeout(900);
-  const cbox = await page.locator("#mobile-menu").getByRole("link", { name: /Contact/ }).boundingBox();
-  const lbox = await page.locator("#mobile-menu").getByRole("link", { name: "Join Us" }).boundingBox();
-  check(`${vp}: Contact below last link`, cbox.y > lbox.y + lbox.height + 10, `${Math.round(cbox.y)} vs ${Math.round(lbox.y + lbox.height)}`);
+  const c = await menu.getByRole("link", { name: /Contact/ }).boundingBox();
+  const l = await menu.getByRole("link", { name: "Join Us" }).boundingBox();
+  check(`${vp}: Contact below last link`, c.y > l.y + l.height + 10);
   await page.keyboard.press("Escape"); await page.waitForTimeout(600);
-  check(`${vp}: Escape closes menu`, (await page.locator("#mobile-menu").count()) === 0);
+  check(`${vp}: Escape closes menu`, (await menu.count()) === 0);
   await ctx.close();
 }
 
-// ---- reduced motion
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  await page.goto(BASE + "/technology", { waitUntil: "networkidle" }); await page.waitForTimeout(800);
-  check("reduced motion: h1 visible immediately", +(await page.evaluate(() => getComputedStyle(document.querySelector("h1")).opacity)) === 1);
-  const anim = await page.evaluate(() => { const t = document.querySelector(".marquee-track"); return t ? getComputedStyle(t).animationName : "n/a"; });
-  await page.goto(BASE, { waitUntil: "networkidle" }); await page.waitForTimeout(500);
-  const anim2 = await page.evaluate(() => getComputedStyle(document.querySelector(".marquee-track")).animationName);
-  check("reduced motion: marquee stopped", anim2 === "none", anim2);
+  await page.goto(BASE, { waitUntil: "networkidle" }); await page.waitForTimeout(800);
+  check("reduced motion: marquee stopped", (await page.evaluate(() => getComputedStyle(document.querySelector(".marquee-track")).animationName)) === "none");
   await ctx.close();
 }
 

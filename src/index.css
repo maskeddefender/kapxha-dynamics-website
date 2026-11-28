@@ -6,16 +6,17 @@
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
 
-  /* Nitimaan palette — one accent (industrial orange), used sparingly */
-  --color-ink: #0a0b0c;
-  --color-coal: #101214;
-  --color-graphite: #1a1d20;
-  --color-steel: #2a2e33;
-  --color-line: rgb(236 235 230 / 0.14);
-  --color-ash: #8b9097;
-  --color-fog: #b9bcc0;
-  --color-bone: #ecebe6;
-  --color-accent: #e8541a;
+  /* Role-named palette; values come from the theme blocks below. */
+  --color-ink: #f5f3ec;
+  --color-coal: #ebe8df;
+  --color-graphite: #e0dcd1;
+  --color-steel: #bfbbae;
+  --color-line: rgb(11 13 12 / 0.16);
+  --color-ash: #55595a;
+  --color-fog: #353a37;
+  --color-bone: #0b0d0c;
+  --color-accent: #0a6b31;
+  --color-danger: #ad1f17;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -23,51 +24,53 @@
 /* ---------- Theme tokens ----------
    Utilities (bg-ink, text-bone, …) read these variables, so flipping
    [data-theme] re-colours the whole site. Names describe role, not value:
-   ink = page background, bone = primary text. Elements carrying
-   data-theme="dark" (cinematic heroes, image panels) keep the dark palette
-   in either theme so overlaid text stays legible over real photography. */
+   ink = page background, bone = primary text.
+   Light: ink line-art on warm white. Dark: green wireframe on black. */
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --color-ink: #0a0b0c;
-  --color-coal: #101214;
-  --color-graphite: #1a1d20;
-  --color-steel: #2a2e33;
-  --color-line: rgb(236 235 230 / 0.14);
-  --color-ash: #8b9097;
-  --color-fog: #b9bcc0;
-  --color-bone: #ecebe6;
-  --color-accent: #e8541a;
-  --rgb-ink: 10 11 12;
-  --rgb-bone: 236 235 230;
-  --rgb-accent: 232 84 26;
-  --rgb-glow: 60 66 74;
-  --glow-alpha: 0.35;
-}
 [data-theme="light"] {
   color-scheme: light;
-  --color-ink: #f4f3ee;
-  --color-coal: #eceae3;
-  --color-graphite: #e1ded6;
-  --color-steel: #c4c1b7;
-  --color-line: rgb(12 14 16 / 0.15);
-  --color-ash: #5b6168;
-  --color-fog: #383e44;
-  --color-bone: #0c0e10;
-  --color-accent: #ad3609;
-  --rgb-ink: 244 243 238;
-  --rgb-bone: 12 14 16;
-  --rgb-accent: 173 54 9;
+  --color-ink: #f5f3ec;
+  --color-coal: #ebe8df;
+  --color-graphite: #e0dcd1;
+  --color-steel: #bfbbae;
+  --color-line: rgb(11 13 12 / 0.16);
+  --color-ash: #55595a;
+  --color-fog: #353a37;
+  --color-bone: #0b0d0c;
+  --color-accent: #0a6b31;
+  --color-danger: #ad1f17;
+  --rgb-ink: 245 243 236;
+  --rgb-bone: 11 13 12;
+  --rgb-accent: 10 107 49;
+  --rgb-fill: 226 223 212;
   --rgb-glow: 255 255 255;
-  --glow-alpha: 0.7;
+  --glow-alpha: 0.75;
+  --line-boost: 1.8;
 }
-/* colour must be re-resolved inside nested scopes, not inherited from <html> */
-[data-theme] {
-  color: var(--color-bone);
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #070908;
+  --color-coal: #0d110f;
+  --color-graphite: #161c19;
+  --color-steel: #28312c;
+  --color-line: rgb(236 235 230 / 0.15);
+  --color-ash: #8c958f;
+  --color-fog: #bcc3be;
+  --color-bone: #eeede7;
+  --color-accent: #45e576;
+  --color-danger: #ff7566;
+  --rgb-ink: 7 9 8;
+  --rgb-bone: 238 237 231;
+  --rgb-accent: 69 229 118;
+  --rgb-fill: 22 30 25;
+  --rgb-glow: 38 84 56;
+  --glow-alpha: 0.32;
+  --line-boost: 1.15;
 }
 
 html {
   background: var(--color-ink);
+  color: var(--color-bone);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -102,6 +105,12 @@ body {
     font-size: clamp(2.5rem, 8.4vw, 8.5rem);
     line-height: 0.93;
     letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .display-hero {
+    font-size: clamp(2.35rem, 6.6vw, 6.75rem);
+    line-height: 0.96;
+    letter-spacing: -0.042em;
     font-weight: 500;
   }
   .display-lg {
@@ -185,28 +194,110 @@ body {
 }
 
 /* ---------- Theme switch transition ----------
-   Preferred: View Transitions API crossfade (set up in lib/theme.ts).
-   Fallback: briefly transition colour properties everywhere. */
+   View Transitions: the new theme opens as a circle from the toggle
+   (see lib/theme.ts). Elsewhere, colours cross-fade. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.55s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 0; }
+::view-transition-new(root) {
+  z-index: 1;
+  animation: theme-reveal 0.85s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0%)); }
+  to { clip-path: circle(160vmax at var(--vt-x, 100%) var(--vt-y, 0%)); }
 }
 html.theme-fade,
 html.theme-fade *,
 html.theme-fade *::before,
 html.theme-fade *::after {
   transition:
-    background-color 0.55s ease,
-    color 0.55s ease,
-    border-color 0.55s ease,
-    fill 0.55s ease,
-    stroke 0.55s ease !important;
+    background-color 0.6s ease,
+    color 0.6s ease,
+    border-color 0.6s ease,
+    fill 0.6s ease,
+    stroke 0.6s ease !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
+  ::view-transition-new(root) { animation: none; }
+}
+
+/* ---------- Hover craft ---------- */
+
+/* Soft accent light that follows the cursor (positions set by <Spotlight />) */
+.spotlight { position: relative; }
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid rgb(var(--rgb-accent) / 0.55);
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(var(--rgb-accent) / 0.17), transparent 65%);
+  transition: opacity 0.45s ease;
+}
+.spotlight:hover::after,
+.spotlight:focus-within::after { opacity: 1; }
+
+.lift { transition: transform 0.7s var(--ease-out-expo), box-shadow 0.7s var(--ease-out-expo); }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-6px); box-shadow: 0 36px 60px -36px rgb(var(--rgb-accent) / 0.55); }
+}
+
+/* Accent wash that sweeps across a row */
+.row-sweep { position: relative; isolation: isolate; }
+.row-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(var(--rgb-accent) / 0.13), rgb(var(--rgb-accent) / 0.03));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.row-sweep:hover::before,
+.row-sweep:focus-visible::before { transform: scaleX(1); }
+
+/* ---------- Drafting details ---------- */
+.dotgrid {
+  background-image: radial-gradient(rgb(var(--rgb-bone) / 0.16) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+.crosshair { width: 1.15rem; height: 1.15rem; }
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  background: var(--color-accent);
+}
+.crosshair::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.crosshair::after { top: 50%; left: 0; right: 0; height: 1px; }
+
+/* short portrait phones: tighten the hero copy so the graphic keeps its room */
+@media (orientation: portrait) and (max-height: 760px) {
+  .hero-copy .eyebrow-accent { margin-bottom: 0.75rem; }
+  .hero-copy .lead { margin-top: 0.75rem; font-size: 0.93rem; line-height: 1.45; }
+  .hero-copy h1,
+  .hero-copy h2 { font-size: 2.05rem; }
+  .hero-copy > div,
+  .hero-copy > ul { margin-top: 1rem; }
+  .hero-copy a { padding: 0.7rem 1rem; font-size: 0.86rem; gap: 0.5rem; }
+}
+
+@keyframes scroll-cue { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
+.scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
+@keyframes link-flow { to { stroke-dashoffset: -56; } }
+.link-flow { animation: link-flow 1.6s linear infinite; }
+@keyframes link-cut { 0%, 30% { opacity: 0; } 42%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.link-cut { animation: link-cut 3.6s ease-in-out infinite; }
+@keyframes jam { from { top: -15%; } to { top: 105%; } }
+.jam-band { animation: jam 3.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue, .link-flow, .link-cut, .jam-band { animation: none; }
+  .jam-band { top: 40%; }
 }
