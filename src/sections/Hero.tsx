@@ -13,7 +13,7 @@ export function Hero() {
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, reduce ? 1 : 0]);
 
   return (
-    <section ref={ref} className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
+    <section ref={ref} data-theme="dark" data-hero className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
       <motion.div className="absolute inset-0 -z-20 scale-[1.08]" style={{ y }}>
         <Media slot={media.hero} eager />
       </motion.div>

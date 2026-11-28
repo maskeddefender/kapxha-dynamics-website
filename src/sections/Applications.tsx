@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { Reveal, MaskLines } from "../components/Reveal";
 import { Media } from "../components/Media";
 import { media } from "../content/media";
-import { applications } from "../content/site";
+import { Link } from "react-router-dom";
+import { ButtonLink } from "../components/Button";
+import { solutions as applications } from "../content/site";
 
 export function Applications() {
   const [active, setActive] = useState(0);
@@ -32,42 +34,44 @@ export function Applications() {
               <li key={a.id} className="border-b border-line">
                 <button
                   type="button"
-                  className="group w-full py-7 text-left"
+                  className="group w-full pt-7 text-left"
                   aria-expanded={active === i}
                   onMouseEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
                   onClick={() => setActive(i)}
                 >
-                  <div className="flex items-baseline gap-6">
+                  <span className="flex items-baseline gap-6">
                     <span className="eyebrow w-8 shrink-0">0{i + 1}</span>
-                    <h3
+                    <span
                       className={`text-2xl font-medium tracking-tight transition-colors duration-500 md:text-4xl ${
                         active === i ? "text-bone" : "text-ash group-hover:text-fog"
                       }`}
                     >
                       {a.title}
-                    </h3>
-                  </div>
-                  <div
-                    className={`grid pl-14 transition-[grid-template-rows,opacity] duration-700 ease-[var(--ease-out-expo)] ${
-                      active === i ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                    }`}
-                  >
-                    <p className="max-w-md overflow-hidden pt-4 text-[1rem] leading-relaxed text-fog">{a.body}</p>
-                  </div>
-                  {/* mobile-only inline image */}
-                  <div
-                    className={`grid pl-14 transition-[grid-template-rows,opacity] duration-700 lg:hidden ${
-                      active === i ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="mt-5 aspect-video">
-                        <Media slot={media.applications[a.media as keyof typeof media.applications]} />
-                      </div>
+                    </span>
+                  </span>
+                </button>
+                <div
+                  className={`grid pl-14 transition-[grid-template-rows,opacity] duration-700 ease-[var(--ease-out-expo)] ${
+                    active === i ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="max-w-md pt-4 text-[1rem] leading-relaxed text-fog">{a.body}</p>
+                    <Link
+                      to={`/solutions/${a.id}`}
+                      tabIndex={active === i ? 0 : -1}
+                      className="eyebrow mt-3 inline-flex min-h-11 items-center gap-2 !text-bone transition-colors hover:!text-accent"
+                    >
+                      Explore <span aria-hidden="true">→</span>
+                    </Link>
+                    {/* mobile-only inline image */}
+                    <div className="mb-2 mt-4 aspect-video lg:hidden">
+                      <Media slot={media.applications[a.media]} />
                     </div>
                   </div>
-                </button>
+                </div>
+                <div className="pb-7" />
               </li>
             ))}
           </ul>
@@ -83,12 +87,17 @@ export function Applications() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <Media slot={media.applications[current.media as keyof typeof media.applications]} />
+                  <Media slot={media.applications[current.media]} />
                 </motion.div>
               </AnimatePresence>
-              <span className="eyebrow absolute left-4 top-4 !text-bone/80">Fig. 03 — {current.title}</span>
+              <span data-theme="dark" className="eyebrow absolute left-4 top-4 !text-bone/80">Fig. 03 — {current.title}</span>
             </div>
           </div>
+        </div>
+        <div className="mt-14">
+          <ButtonLink to="/solutions" variant="text">
+            See all solutions
+          </ButtonLink>
         </div>
       </div>
     </section>

@@ -17,7 +17,7 @@ export function CtaBand({
   to?: string;
 }) {
   return (
-    <section className="relative isolate overflow-hidden border-t border-line py-32 md:py-52">
+    <section data-theme="dark" className="relative isolate overflow-hidden border-t border-line py-32 md:py-52">
       <div className="absolute inset-0 -z-20">
         <Media slot={media.careers.culture} />
       </div>

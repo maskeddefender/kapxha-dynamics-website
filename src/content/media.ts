@@ -38,6 +38,7 @@ export const media = {
     control: { image: null, alt: "Flight controller hardware close-up.", scene: "grid" },
     software: { image: null, alt: "Drone software and telemetry on screen.", scene: "contours" },
     engineering: { image: null, alt: "Airframe components under inspection.", scene: "orbit" },
+    hero: { video: null, image: null, alt: "Aircraft systems under test.", scene: "grid" },
   },
   engineering: {
     image: null, // "/media/research/engineering-hardware-closeup.jpg"
@@ -49,9 +50,21 @@ export const media = {
     agriculture: { image: null, alt: "Aerial view of farmland.", scene: "terrain" },
     mapping: { image: null, alt: "Survey and mapping from the air.", scene: "path" },
     response: { image: null, alt: "Aerial support for disaster response.", scene: "orbit" },
+    logistics: { image: null, alt: "A drone carrying a light payload along a route.", scene: "path" },
+    defence: { image: null, alt: "An aerial system operating in demanding terrain.", scene: "grid" },
+    hero: { video: null, image: null, alt: "Aerial systems at work in the field.", scene: "contours" },
   },
   research: {
     hero: { video: null, image: null, alt: "Research flight test.", scene: "contours" },
+  },
+  company: {
+    hero: { video: null, image: null, alt: "The Nitimaan team and workshop.", scene: "terrain" },
+  },
+  newsroom: {
+    hero: { video: null, image: null, alt: "Nitimaan in the news.", scene: "orbit" },
+  },
+  contact: {
+    hero: { video: null, image: null, alt: "Aerial view of terrain at dusk.", scene: "terrain" },
   },
   careers: {
     hero: { video: null, image: null, alt: "The Nitimaan team at work.", scene: "orbit" },

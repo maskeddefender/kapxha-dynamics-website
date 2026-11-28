@@ -2,9 +2,25 @@ import { useEffect, useRef } from "react";
 
 export type SceneKind = "terrain" | "grid" | "orbit" | "contours" | "path";
 
-const INK = "#0a0b0c";
-const BONE = "236,235,230";
-const ACCENT = "232,84,26";
+/** Colours are read from the active theme (CSS variables) so scenes match light and dark. */
+const PAL = { ink: "10,11,12", bone: "236,235,230", accent: "232,84,26", glow: "60,66,74", glowAlpha: 0.35 };
+
+type Palette = typeof PAL;
+
+function readPalette(el: Element): Palette {
+  const cs = getComputedStyle(el);
+  const rgb = (name: string, fallback: string) => {
+    const v = cs.getPropertyValue(name).trim();
+    return v ? v.split(/\s+/).join(",") : fallback;
+  };
+  return {
+    ink: rgb("--rgb-ink", PAL.ink),
+    bone: rgb("--rgb-bone", PAL.bone),
+    accent: rgb("--rgb-accent", PAL.accent),
+    glow: rgb("--rgb-glow", PAL.glow),
+    glowAlpha: parseFloat(cs.getPropertyValue("--glow-alpha")) || PAL.glowAlpha,
+  };
+}
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -29,9 +45,9 @@ function terrain(c: Ctx, w: number, h: number, t: number) {
     }
     c.lineTo(w + 8, h + 4);
     c.closePath();
-    c.fillStyle = INK;
+    c.fillStyle = `rgb(${PAL.ink})`;
     c.fill();
-    c.strokeStyle = `rgba(${BONE},${0.1 + 0.4 * p})`;
+    c.strokeStyle = `rgba(${PAL.bone},${0.1 + 0.4 * p})`;
     c.lineWidth = 1;
     c.stroke();
   }
@@ -45,7 +61,7 @@ function grid(c: Ctx, w: number, h: number, t: number) {
   for (let i = 0; i < 28; i++) {
     const p = ((i + (t * 0.18) % 1) / 28) % 1;
     const y = hy + Math.pow(p, 2.1) * (h - hy);
-    c.strokeStyle = `rgba(${BONE},${0.04 + 0.22 * p})`;
+    c.strokeStyle = `rgba(${PAL.bone},${0.04 + 0.22 * p})`;
     c.beginPath();
     c.moveTo(0, y);
     c.lineTo(w, y);
@@ -54,14 +70,14 @@ function grid(c: Ctx, w: number, h: number, t: number) {
   // verticals converging
   for (let i = -24; i <= 24; i++) {
     const bx = vx + i * (w * 0.09);
-    c.strokeStyle = `rgba(${BONE},${0.05 + 0.1 * (1 - Math.abs(i) / 24)})`;
+    c.strokeStyle = `rgba(${PAL.bone},${0.05 + 0.1 * (1 - Math.abs(i) / 24)})`;
     c.beginPath();
     c.moveTo(vx + i * (w * 0.012), hy);
     c.lineTo(bx, h);
     c.stroke();
   }
   // horizon + marker
-  c.strokeStyle = `rgba(${ACCENT},0.55)`;
+  c.strokeStyle = `rgba(${PAL.accent},0.55)`;
   c.beginPath();
   c.moveTo(vx - 36, hy);
   c.lineTo(vx + 36, hy);
@@ -82,18 +98,18 @@ function orbit(c: Ctx, w: number, h: number, t: number) {
     c.save();
     c.translate(cx, cy);
     c.rotate(rot);
-    c.strokeStyle = `rgba(${BONE},${0.08 + i * 0.025})`;
+    c.strokeStyle = `rgba(${PAL.bone},${0.08 + i * 0.025})`;
     c.beginPath();
     c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     c.stroke();
     const a = t * (0.25 + i * 0.05) + i * 1.3;
-    c.fillStyle = i === 4 ? `rgb(${ACCENT})` : `rgba(${BONE},0.7)`;
+    c.fillStyle = i === 4 ? `rgb(${PAL.accent})` : `rgba(${PAL.bone},0.7)`;
     c.beginPath();
     c.arc(Math.cos(a) * rx, Math.sin(a) * ry, i === 4 ? 3.2 : 2, 0, Math.PI * 2);
     c.fill();
     c.restore();
   }
-  c.strokeStyle = `rgba(${BONE},0.12)`;
+  c.strokeStyle = `rgba(${PAL.bone},0.12)`;
   c.beginPath();
   c.moveTo(cx - R * 1.2, cy);
   c.lineTo(cx + R * 1.2, cy);
@@ -121,7 +137,7 @@ function contours(c: Ctx, w: number, h: number, t: number) {
         const y = ct.y + Math.sin(a) * r * n * 0.85;
         a === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
       }
-      c.strokeStyle = `rgba(${BONE},${0.05 + 0.012 * (23 - i)})`;
+      c.strokeStyle = `rgba(${PAL.bone},${0.05 + 0.012 * (23 - i)})`;
       c.stroke();
     }
   });
@@ -129,7 +145,7 @@ function contours(c: Ctx, w: number, h: number, t: number) {
 
 function path(c: Ctx, w: number, h: number, t: number) {
   c.lineWidth = 1;
-  c.fillStyle = `rgba(${BONE},0.16)`;
+  c.fillStyle = `rgba(${PAL.bone},0.16)`;
   const step = Math.max(28, Math.round(w / 30));
   for (let x = step; x < w; x += step)
     for (let y = step; y < h; y += step) c.fillRect(x, y, 1.5, 1.5);
@@ -148,7 +164,7 @@ function path(c: Ctx, w: number, h: number, t: number) {
     ];
   };
   c.setLineDash([3, 7]);
-  c.strokeStyle = `rgba(${BONE},0.28)`;
+  c.strokeStyle = `rgba(${PAL.bone},0.28)`;
   c.beginPath();
   for (let u = 0; u <= 1.001; u += 0.01) {
     const [x, y] = bez(u);
@@ -158,7 +174,7 @@ function path(c: Ctx, w: number, h: number, t: number) {
   c.setLineDash([]);
 
   const head = (t * 0.08) % 1;
-  c.strokeStyle = `rgba(${ACCENT},0.9)`;
+  c.strokeStyle = `rgba(${PAL.accent},0.9)`;
   c.lineWidth = 1.5;
   c.beginPath();
   for (let u = Math.max(0, head - 0.14); u <= head; u += 0.005) {
@@ -167,17 +183,17 @@ function path(c: Ctx, w: number, h: number, t: number) {
   }
   c.stroke();
   const [hx, hy] = bez(head);
-  c.fillStyle = `rgb(${ACCENT})`;
+  c.fillStyle = `rgb(${PAL.accent})`;
   c.beginPath();
   c.arc(hx, hy, 3.5, 0, Math.PI * 2);
   c.fill();
-  c.strokeStyle = `rgba(${ACCENT},0.4)`;
+  c.strokeStyle = `rgba(${PAL.accent},0.4)`;
   c.beginPath();
   c.arc(hx, hy, 11, 0, Math.PI * 2);
   c.stroke();
   // waypoints
-  c.fillStyle = INK;
-  c.strokeStyle = `rgba(${BONE},0.6)`;
+  c.fillStyle = `rgb(${PAL.ink})`;
+  c.strokeStyle = `rgba(${PAL.bone},0.6)`;
   [0, 0.33, 0.66, 1].forEach((u) => {
     const [x, y] = bez(u);
     c.beginPath();
@@ -209,14 +225,17 @@ export function PlaceholderScene({ kind, className = "" }: { kind: SceneKind; cl
     let visible = true;
     const start = performance.now();
 
+    let pal: Palette | null = null;
     const draw = (now: number) => {
+      pal ??= readPalette(canvas);
+      Object.assign(PAL, pal);
       const t = reduced ? 6 : (now - start) / 1000;
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = INK;
+      ctx.fillStyle = `rgb(${PAL.ink})`;
       ctx.fillRect(0, 0, w, h);
       const g = ctx.createRadialGradient(w * 0.7, h * 0.35, 0, w * 0.7, h * 0.35, Math.max(w, h) * 0.8);
-      g.addColorStop(0, "rgba(60,66,74,0.35)");
-      g.addColorStop(1, "rgba(10,11,12,0)");
+      g.addColorStop(0, `rgba(${PAL.glow},${PAL.glowAlpha})`);
+      g.addColorStop(1, `rgba(${PAL.ink},0)`);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
       paint(ctx, w, h, t);
@@ -236,6 +255,12 @@ export function PlaceholderScene({ kind, className = "" }: { kind: SceneKind; cl
       draw(performance.now());
     };
 
+    // repaint when the theme flips (static frames under reduced motion / off-screen)
+    const mo = new MutationObserver(() => {
+      pal = null;
+      draw(performance.now());
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
@@ -247,6 +272,7 @@ export function PlaceholderScene({ kind, className = "" }: { kind: SceneKind; cl
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      mo.disconnect();
     };
   }, [kind]);
 

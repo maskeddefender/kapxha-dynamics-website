@@ -1,8 +1,10 @@
 import { Media } from "../components/Media";
 import { Reveal, MaskLines } from "../components/Reveal";
 import { ButtonLink } from "../components/Button";
+import { Faq } from "../components/Faq";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { media } from "../content/media";
+import { joinFaqs } from "../content/pages";
 import { positions, process, site, whyJoin, workAreas } from "../content/site";
 
 const applyHref = `mailto:${site.contact.careersEmail}?subject=${encodeURIComponent("General application — Nitimaan")}`;
@@ -16,7 +18,7 @@ export function JoinUs() {
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden">
+      <section data-theme="dark" data-hero className="relative isolate flex min-h-[88svh] items-end overflow-hidden">
         <div className="absolute inset-0 -z-20">
           <Media slot={media.careers.hero} eager />
         </div>
@@ -166,8 +168,20 @@ export function JoinUs() {
         </div>
       </section>
 
+      {/* FAQ */}
+      <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="faq">
+        <div className="shell grid gap-12 md:grid-cols-12">
+          <h2 id="faq" className="display-md md:col-span-4">
+            Questions about joining
+          </h2>
+          <div className="md:col-span-7 md:col-start-6">
+            <Faq items={joinFaqs} />
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA */}
-      <section className="relative isolate overflow-hidden border-t border-line py-32 md:py-48">
+      <section data-theme="dark" className="relative isolate overflow-hidden border-t border-line py-32 md:py-48">
         <div className="absolute inset-0 -z-20">
           <Media slot={media.careers.culture} />
         </div>

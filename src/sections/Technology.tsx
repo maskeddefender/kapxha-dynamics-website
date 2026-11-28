@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Reveal, MaskLines } from "../components/Reveal";
 import { Media } from "../components/Media";
 import { media } from "../content/media";
 import { technology } from "../content/site";
+import { ButtonLink } from "../components/Button";
 
 export function Technology() {
   const [active, setActive] = useState(0);
@@ -34,6 +36,7 @@ export function Technology() {
             return (
               <article
                 key={t.id}
+                data-theme="dark"
                 tabIndex={0}
                 aria-label={t.title}
                 onMouseEnter={() => setActive(i)}
@@ -67,15 +70,28 @@ export function Technology() {
                         isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                       } max-lg:opacity-100`}
                     >
-                      <p className="overflow-hidden pt-4 text-[0.95rem] leading-relaxed text-bone/75 lg:min-w-[22rem] lg:max-w-sm">
-                        {t.body}
-                      </p>
+                      <div className="overflow-hidden lg:min-w-[22rem] lg:max-w-sm">
+                        <p className="pt-4 text-[0.95rem] leading-relaxed text-bone/75">{t.body}</p>
+                        <Link
+                          to={`/technology/${t.id}`}
+                          className={`eyebrow mt-4 inline-flex min-h-11 items-center gap-2 !text-bone transition-colors hover:!text-accent ${
+                            isActive ? "" : "lg:invisible"
+                          }`}
+                        >
+                          Explore <span aria-hidden="true">→</span>
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>
               </article>
             );
           })}
+        </div>
+        <div className="mt-12">
+          <ButtonLink to="/technology" variant="text">
+            See all technology
+          </ButtonLink>
         </div>
       </div>
     </section>

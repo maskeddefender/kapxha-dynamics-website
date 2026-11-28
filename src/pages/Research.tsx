@@ -1,10 +1,14 @@
+import { Link } from "react-router-dom";
 import { Media } from "../components/Media";
+import { Steps } from "../components/Steps";
+import { SectionHead } from "../components/PageHero";
 import { Reveal, MaskLines } from "../components/Reveal";
 import { PlaceholderScene } from "../components/PlaceholderScene";
 import { CtaBand } from "../sections/CtaBand";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { media } from "../content/media";
 import { researchAreas, stories } from "../content/site";
+import { publications, researchMethod } from "../content/pages";
 
 export function Research() {
   usePageMeta(
@@ -15,7 +19,7 @@ export function Research() {
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden">
+      <section data-theme="dark" data-hero className="relative isolate flex min-h-[78svh] items-end overflow-hidden">
         <div className="absolute inset-0 -z-20">
           <Media slot={media.research.hero} eager />
         </div>
@@ -40,6 +44,19 @@ export function Research() {
               learning how aircraft can perceive, decide and act more intelligently.
             </p>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Method */}
+      <section className="border-t border-line bg-coal py-24 md:py-36" aria-labelledby="method">
+        <div className="shell">
+          <SectionHead
+            id="method"
+            eyebrow="How we research"
+            lines={["From question", "to flight."]}
+            lead="Every idea earns its place by surviving simulation, the bench and the test field."
+          />
+          <Steps items={researchMethod} tone="coal" />
         </div>
       </section>
 
@@ -94,8 +111,8 @@ export function Research() {
             <ul className="grid gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
               {stories.map((s, i) => (
                 <Reveal as="li" key={s.slug} delay={(i % 3) * 0.08}>
-                  <article className="group">
-                    <div className="relative aspect-[4/3] overflow-hidden bg-ink">
+                  <Link to={`/research/${s.slug}`} className="group block">
+                    <div className="ticks relative aspect-[4/3] overflow-hidden bg-ink">
                       <div className="absolute inset-0 transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-105">
                         <PlaceholderScene kind={s.scene} />
                       </div>
@@ -113,12 +130,49 @@ export function Research() {
                       {s.title}
                     </h3>
                     <p className="mt-3 text-[0.95rem] leading-relaxed text-fog">{s.excerpt}</p>
-                  </article>
+                  </Link>
                 </Reveal>
               ))}
             </ul>
           )}
           <p className="eyebrow mt-12">Add entries in src/content/site.ts → stories</p>
+        </div>
+      </section>
+
+      {/* Publications */}
+      <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="pubs">
+        <div className="shell">
+          <SectionHead
+            id="pubs"
+            eyebrow="Publications"
+            lines={["Papers &", "technical reports."]}
+            lead="Peer-reviewed papers, preprints and technical reports will be listed here."
+          />
+          {publications.length > 0 ? (
+            <ul className="rule">
+              {publications.map((p) => (
+                <li key={p.title} className="border-b border-line">
+                  <a
+                    href={p.href}
+                    className="group grid gap-2 py-7 transition-colors hover:bg-graphite/40 md:grid-cols-12 md:gap-8 md:px-3"
+                  >
+                    <span className="eyebrow md:col-span-2">{p.year}</span>
+                    <span className="text-[1.3rem] font-medium tracking-tight group-hover:text-accent md:col-span-6">{p.title}</span>
+                    <span className="text-[0.92rem] text-ash md:col-span-4">
+                      {p.authors} · {p.venue}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Reveal>
+              <p className="border border-dashed border-line p-8 text-fog md:p-12">
+                First publications are on their way. Add entries in <code className="font-mono">src/content/pages.ts</code>{" "}
+                → publications.
+              </p>
+            </Reveal>
+          )}
         </div>
       </section>
 

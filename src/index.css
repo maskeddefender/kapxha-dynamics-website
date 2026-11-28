@@ -20,9 +20,54 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* ---------- Theme tokens ----------
+   Utilities (bg-ink, text-bone, …) read these variables, so flipping
+   [data-theme] re-colours the whole site. Names describe role, not value:
+   ink = page background, bone = primary text. Elements carrying
+   data-theme="dark" (cinematic heroes, image panels) keep the dark palette
+   in either theme so overlaid text stays legible over real photography. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #0a0b0c;
+  --color-coal: #101214;
+  --color-graphite: #1a1d20;
+  --color-steel: #2a2e33;
+  --color-line: rgb(236 235 230 / 0.14);
+  --color-ash: #8b9097;
+  --color-fog: #b9bcc0;
+  --color-bone: #ecebe6;
+  --color-accent: #e8541a;
+  --rgb-ink: 10 11 12;
+  --rgb-bone: 236 235 230;
+  --rgb-accent: 232 84 26;
+  --rgb-glow: 60 66 74;
+  --glow-alpha: 0.35;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f4f3ee;
+  --color-coal: #eceae3;
+  --color-graphite: #e1ded6;
+  --color-steel: #c4c1b7;
+  --color-line: rgb(12 14 16 / 0.15);
+  --color-ash: #5b6168;
+  --color-fog: #383e44;
+  --color-bone: #0c0e10;
+  --color-accent: #ad3609;
+  --rgb-ink: 244 243 238;
+  --rgb-bone: 12 14 16;
+  --rgb-accent: 173 54 9;
+  --rgb-glow: 255 255 255;
+  --glow-alpha: 0.7;
+}
+/* colour must be re-resolved inside nested scopes, not inherited from <html> */
+[data-theme] {
+  color: var(--color-bone);
+}
+
 html {
   background: var(--color-ink);
-  color: var(--color-bone);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -95,5 +140,73 @@ body {
   }
   .rule {
     border-top: 1px solid var(--color-line);
+  }
+}
+
+/* ---------- Detailing utilities ---------- */
+
+/* Blueprint corner ticks on a positioned element */
+.ticks { position: relative; }
+.ticks::before,
+.ticks::after {
+  content: "";
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid var(--color-bone);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+  pointer-events: none;
+  z-index: 2;
+}
+.ticks::before { top: 0.6rem; left: 0.6rem; border-right: 0; border-bottom: 0; transform: translate(6px, 6px); }
+.ticks::after { right: 0.6rem; bottom: 0.6rem; border-left: 0; border-top: 0; transform: translate(-6px, -6px); }
+.ticks:hover::before,
+.ticks:hover::after,
+.ticks:focus-within::before,
+.ticks:focus-within::after { opacity: 0.8; transform: none; }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 48s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.pulse-ring { transform-box: fill-box; transform-origin: center; animation: pulse-ring 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring { animation: none; opacity: 0; }
+}
+
+/* ---------- Theme switch transition ----------
+   Preferred: View Transitions API crossfade (set up in lib/theme.ts).
+   Fallback: briefly transition colour properties everywhere. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.55s ease,
+    color 0.55s ease,
+    border-color 0.55s ease,
+    fill 0.55s ease,
+    stroke 0.55s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

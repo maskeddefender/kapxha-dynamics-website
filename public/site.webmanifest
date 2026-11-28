@@ -1,0 +1,10 @@
+{
+  "name": "Nitimaan",
+  "short_name": "Nitimaan",
+  "description": "Indian drone and autonomous systems company.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0a0b0c",
+  "theme_color": "#0a0b0c",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -24,8 +24,8 @@ export function About() {
               </p>
             </Reveal>
             <Reveal delay={0.2}>
-              <ButtonLink to="/research" variant="text">
-                How we work
+              <ButtonLink to="/company" variant="text">
+                About the company
               </ButtonLink>
             </Reveal>
           </div>
