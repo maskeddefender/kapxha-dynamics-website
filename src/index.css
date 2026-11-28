@@ -289,6 +289,50 @@ html.theme-fade *::after {
   .hero-copy a { padding: 0.7rem 1rem; font-size: 0.86rem; gap: 0.5rem; }
 }
 
+/* hero chapters: lines leave upward and arrive from below, one after another */
+.chapter .rise {
+  opacity: 0;
+  transform: translateY(38px);
+  filter: blur(10px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s var(--ease-out-expo),
+    filter 0.5s ease;
+}
+.chapter[data-state="past"] .rise { transform: translateY(-38px); }
+.chapter[data-state="on"] .rise {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-delay: calc(var(--i) * 75ms + 110ms);
+}
+
+/* ---------- Page curtain ---------- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: var(--color-coal);
+  border-block: 2px solid var(--color-accent);
+}
+
+/* ---------- Brand artwork: the supplied logo (black ink on transparent) ----------
+   Plain images, inverted to warm white on the dark theme. */
+.brand { display: block; max-width: 100%; }
+[data-theme="dark"] .brand { filter: invert(0.93); }
+
+/* a bead that keeps travelling round the cognitive loop */
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { transform-origin: 220px 220px; animation: orbit 11s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .orbit { animation: none; }
+  .chapter .rise { transition: none; filter: none; }
+}
+
 @keyframes scroll-cue { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
 .scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
 @keyframes link-flow { to { stroke-dashoffset: -56; } }

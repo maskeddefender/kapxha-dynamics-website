@@ -2,7 +2,7 @@
 import { chromium } from "playwright";
 const BASE = process.env.E2E_BASE_URL ?? "http://127.0.0.1:4173";
 const widths = [320, 360, 390, 430, 600, 768, 820, 1024, 1180];
-const routes = ["/", "/technology", "/technology/autonomous-mind", "/technology/portable-interceptor", "/technology/tactical-rover", "/technology/nano-swarm", "/about", "/join-us", "/contact", "/nope"];
+const routes = ["/", "/technology", "/technology/arismono", "/technology/autonomous-mind", "/technology/portable-interceptor", "/technology/tactical-rover", "/technology/nano-swarm", "/about", "/join-us", "/contact", "/nope"];
 const browser = await chromium.launch();
 let total = 0; const agg = new Map();
 for (const w of widths) {

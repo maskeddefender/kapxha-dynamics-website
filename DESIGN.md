@@ -5,7 +5,8 @@ Drawn from the company's own deck: **technical drawing**. Ink line-art on warm w
 
 ## Motion
 - One pinned, scroll-driven 3D story on the home page (swarm → mesh → humanoid). The subject sits on a clean backdrop and changes as you scroll, the pattern the team pointed to on skild.ai. No assets or copy were taken from that site.
-- Content rises in on scroll with eased, short transitions.
+- Content rises in on scroll with eased transitions; pictures wipe open, page headers move in parallax, and hero lines leave and arrive one after another.
+- Page changes use a curtain carrying the logo mark.
 - Hover: cursor spotlight on cards, accent sweep on rows, wipe fill on buttons, expanding system panels, an interactive six-layer loop.
 - Theme switch: circular reveal from the toggle.
 - Everything respects reduced motion.
@@ -27,7 +28,7 @@ Drawn from the company's own deck: **technical drawing**. Ink line-art on warm w
 Warm white is the default, as discussed with the team. The light accent is deeper than the dark one so it stays readable.
 
 ## Information architecture
-Home, Technology (four systems), About Us, Join Us, Contact. Research, Solutions and Newsroom were removed; they remain in Git history (commit `1e106d3`).
+Home, Technology (short overview → ARISMONO and four systems), About Us, Join Us, Contact. Research, Solutions and Newsroom were removed; they remain in Git history (commit `1e106d3`).
 
 ## Graphics
-The drones and humanoid are generic, generated forms. They are not drawings of Kapxha products. The swarm is shown flying in formation, deliberately without targeting overlays.
+The drones and robot are generic, generated forms with studio-style lighting (an earlier flat wireframe version read as childish in review). They are not drawings of Kapxha products. The swarm is shown flying in formation, deliberately without targeting overlays.

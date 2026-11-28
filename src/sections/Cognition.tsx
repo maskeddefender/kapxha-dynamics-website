@@ -13,8 +13,8 @@ export function Cognition({ link = true }: { link?: boolean }) {
         <CognitiveLoop />
         {link && (
           <Reveal className="mt-14">
-            <ButtonLink to="/technology" variant="text">
-              Explore the technology
+            <ButtonLink to="/technology/arismono" variant="text">
+              Explore ARISMONO
             </ButtonLink>
           </Reveal>
         )}

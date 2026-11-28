@@ -11,14 +11,16 @@ import { Spotlight } from "./components/Spotlight";
 
 // Route-level code splitting: each page ships as its own chunk.
 const loaders = {
-  technology: () => import("./pages/TechnologyHub").then((m) => ({ default: m.TechnologyHub })),
+  technology: () => import("./pages/TechnologyHome").then((m) => ({ default: m.TechnologyHome })),
+  arismono: () => import("./pages/Arismono").then((m) => ({ default: m.Arismono })),
   technologyDetail: () => import("./pages/TechnologyDetail").then((m) => ({ default: m.TechnologyDetail })),
   about: () => import("./pages/About").then((m) => ({ default: m.About })),
   joinUs: () => import("./pages/JoinUs").then((m) => ({ default: m.JoinUs })),
   contact: () => import("./pages/Contact").then((m) => ({ default: m.Contact })),
   notFound: () => import("./pages/NotFound").then((m) => ({ default: m.NotFound })),
 };
-const TechnologyHub = lazy(loaders.technology);
+const TechnologyHome = lazy(loaders.technology);
+const Arismono = lazy(loaders.arismono);
 const TechnologyDetail = lazy(loaders.technologyDetail);
 const About = lazy(loaders.about);
 const JoinUs = lazy(loaders.joinUs);
@@ -59,7 +61,8 @@ export default function App() {
         <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: "instant" })}>
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={page(<Home />)} />
-            <Route path="/technology" element={page(<TechnologyHub />)} />
+            <Route path="/technology" element={page(<TechnologyHome />)} />
+            <Route path="/technology/arismono" element={page(<Arismono />)} />
             <Route path="/technology/:id" element={page(<TechnologyDetail />)} />
             <Route path="/about" element={page(<About />)} />
             <Route path="/join-us" element={page(<JoinUs />)} />

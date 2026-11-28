@@ -8,15 +8,16 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import { media } from "../content/media";
 import { platforms, product, technology } from "../content/site";
 
-export function TechnologyHub() {
+export function Arismono() {
   usePageMeta(
-    "Technology — Kapxha Dynamics",
+    "ARISMONO — Technology — Kapxha Dynamics",
     "ARISMONO, a hardware-agnostic cognitive layer for autonomous systems, and four portable systems built on it.",
   );
   return (
     <>
       <PageHero
-        eyebrow="Technology"
+        eyebrow="ARISMONO"
+        crumbs={[{ label: "Technology", to: "/technology" }, { label: "ARISMONO" }]}
         lines={["A mind for", "the machine."]}
         slot={media.technology.hero}
         lead={`${product.name} is a software-first cognitive core that installs onto existing hardware and runs on the platform itself.`}

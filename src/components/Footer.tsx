@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Logo } from "./Logo";
+import { Reveal } from "./Reveal";
 import { site, technology } from "../content/site";
 
 const link = "group inline-flex min-h-11 items-center text-[0.95rem] text-bone/90 transition-[color,transform] duration-300 hover:translate-x-1 hover:text-accent lg:min-h-8";
@@ -15,8 +15,7 @@ export function Footer() {
     <footer id="site-footer" className="relative overflow-hidden border-t border-line bg-coal">
       <div className="shell grid gap-14 pb-12 pt-20 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-4">
-          <Logo className="text-bone" />
-          <p className="mt-6 max-w-xs text-[0.95rem] leading-relaxed text-ash">{site.strapline}</p>
+          <p className="max-w-xs text-[1.35rem] font-medium leading-snug tracking-tight text-bone">{site.strapline}</p>
           <Link
             to="/contact"
             className="mt-8 inline-flex border border-bone/35 px-5 py-3 text-[0.88rem] text-bone transition-colors duration-300 hover:border-bone hover:bg-bone hover:text-ink"
@@ -29,6 +28,16 @@ export function Footer() {
           <div>
             <p className="eyebrow mb-5">Technology</p>
             <ul className="space-y-1">
+              <li>
+                <Link to="/technology" className={link}>
+                  Overview
+                </Link>
+              </li>
+              <li>
+                <Link to="/technology/arismono" className={link}>
+                  ARISMONO
+                </Link>
+              </li>
               {technology.map((t) => (
                 <li key={t.id}>
                   <Link to={`/technology/${t.id}`} className={link}>
@@ -71,21 +80,17 @@ export function Footer() {
         </nav>
       </div>
 
-      <div className="shell pb-4" aria-hidden="true">
-        <svg viewBox="0 0 1000 80" className="block h-auto w-full select-none fill-current text-steel/70" focusable="false">
-          <text
-            x="0"
-            y="76"
-            fontSize="104"
-            fontWeight="700"
-            textLength="1000"
-            lengthAdjust="spacingAndGlyphs"
-            style={{ fontFamily: "var(--font-sans)" }}
-          >
-            KAPXHA DYNAMICS
-          </text>
-        </svg>
-      </div>
+      <Reveal className="shell pb-10 pt-4">
+        <img
+          src="/brand/full.png"
+          alt="Kapxha Dynamics. Advancing Intelligence From the Skies, Above and Beyond."
+          width={2204}
+          height={623}
+          loading="lazy"
+          decoding="async"
+          className="brand mx-auto h-auto w-full max-w-[68rem]"
+        />
+      </Reveal>
 
       <div className="shell flex flex-col gap-2 border-t border-line py-6 text-[0.8rem] text-ash sm:flex-row sm:justify-between">
         <p>

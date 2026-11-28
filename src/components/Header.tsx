@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Logo } from "./Logo";
@@ -68,6 +68,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const hovering = useRef(false);
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -122,7 +123,7 @@ export function Header() {
           Skip to content
         </a>
         <div className="shell flex h-[4.5rem] items-center justify-between">
-          <Link to="/" aria-label="Kapxha Dynamics — home" className="inline-flex min-h-11 items-center text-bone">
+          <Link to="/" aria-label="Kapxha Dynamics — home" className="inline-flex min-h-11 items-center transition-opacity duration-300 hover:opacity-70">
             <Logo />
           </Link>
 
@@ -139,19 +140,39 @@ export function Header() {
               if (item.children) {
                 const isOpen = menu === item.label;
                 return (
-                  <div key={item.to} onMouseEnter={() => setMenu(item.label)} className="relative">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={`menu-${item.label}`}
-                      onClick={() => setMenu(isOpen ? null : item.label)}
-                      className={`relative flex items-center gap-2 py-3 text-[0.92rem] transition-colors duration-300 ${
+                  <div
+                    key={item.to}
+                    className="flex items-center"
+                    onPointerEnter={(e) => {
+                      if (e.pointerType !== "mouse") return;
+                      hovering.current = true;
+                      setMenu(item.label);
+                    }}
+                    onPointerLeave={() => (hovering.current = false)}
+                  >
+                    <Link
+                      to={item.to}
+                      aria-current={pathname === item.to ? "page" : undefined}
+                      onClick={() => setMenu(null)}
+                      className={`relative py-3 text-[0.92rem] transition-colors duration-300 ${
                         current || isOpen ? "text-bone" : "text-fog hover:text-bone"
                       }`}
                     >
                       {item.label}
-                      <Chevron open={isOpen} />
                       {underline}
+                    </Link>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`menu-${item.label}`}
+                      aria-label={`${isOpen ? "Hide" : "Show"} ${item.label} pages`}
+                      // a mouse user has already opened it by hovering, so a click never snaps it shut
+                      onClick={() => setMenu(hovering.current || !isOpen ? item.label : null)}
+                      className={`-mr-2 flex h-11 w-8 items-center justify-center transition-colors duration-300 ${
+                        current || isOpen ? "text-bone" : "text-fog hover:text-bone"
+                      }`}
+                    >
+                      <Chevron open={isOpen} />
                     </button>
                   </div>
                 );

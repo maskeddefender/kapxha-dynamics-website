@@ -108,7 +108,16 @@
       ]
     },
     {
-      "source": "/(favicon.svg|og.png|site.webmanifest|theme-init.js|robots.txt|sitemap.xml)",
+      "source": "/brand/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(favicon.png|apple-touch-icon.png|og.png|site.webmanifest|theme-init.js|robots.txt|sitemap.xml)",
       "headers": [
         {
           "key": "Cache-Control",

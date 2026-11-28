@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { MaskLines } from "../components/Reveal";
 import { ButtonLink } from "../components/Button";
@@ -7,6 +7,8 @@ import { useTheme } from "../lib/theme";
 import type { HeroScene } from "../three/heroScene";
 
 type Mode = "3d" | "still";
+/** Scroll position at the heart of each chapter. */
+const CHAPTERS = [0, 0.48, 1] as const;
 
 /** `?hero=3d` or `?hero=still` forces a mode (used by tests and for capturing stills). */
 const forced = () => new URLSearchParams(window.location.search).get("hero");
@@ -35,19 +37,34 @@ function Still({ shot, className = "" }: { shot: "swarm" | "figure"; className?:
   );
 }
 
+const rise = (i: number) => ({ "--i": i }) as CSSProperties;
+
 function Copy({ i, onMount = false }: { i: number; onMount?: boolean }) {
   const s = heroStory[i];
   const Heading = i === 0 ? "h1" : "h2";
   return (
     <div className="hero-copy max-w-[46rem]">
-      <p className="eyebrow eyebrow-accent mb-6 !text-bone/80 md:mb-8">{s.eyebrow}</p>
-      <Heading className={i === 0 ? "display-xl" : "display-hero"}>
-        {onMount ? <MaskLines lines={[...s.lines]} onMount delay={0.25} /> : s.lines.map((l) => <span key={l} className="block">{l}</span>)}
+      <p className="rise eyebrow eyebrow-accent mb-6 !text-bone/80 md:mb-8" style={rise(0)}>
+        {s.eyebrow}
+      </p>
+      {/* the first headline masks in on load, so the heading itself carries its exit */}
+      <Heading className={i === 0 ? "rise display-xl" : "display-hero"} style={i === 0 ? rise(1) : undefined}>
+        {onMount ? (
+          <MaskLines lines={[...s.lines]} onMount delay={0.25} />
+        ) : (
+          s.lines.map((l, n) => (
+            <span key={l} className="rise block" style={rise(n + 1)}>
+              {l}
+            </span>
+          ))
+        )}
       </Heading>
-      <p className="lead mt-6 !text-bone/80 md:mt-8">{s.body}</p>
+      <p className="rise lead mt-6 !text-bone/80 md:mt-8" style={rise(3)}>
+        {s.body}
+      </p>
       {i === 0 && (
-        <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink to="/technology">Explore ARISMONO</ButtonLink>
+        <div className="rise mt-8 flex flex-wrap gap-3" style={rise(4)}>
+          <ButtonLink to="/technology/arismono">Explore ARISMONO</ButtonLink>
           <ButtonLink to="/about" variant="outline">
             About us
           </ButtonLink>
@@ -55,8 +72,8 @@ function Copy({ i, onMount = false }: { i: number; onMount?: boolean }) {
       )}
       {i === 2 && (
         <ul className="mt-8 flex flex-wrap gap-2" aria-label="Supported platforms">
-          {platforms.map((p) => (
-            <li key={p.code} className="eyebrow border border-line px-3 py-2 !text-bone">
+          {platforms.map((p, n) => (
+            <li key={p.code} className="rise eyebrow border border-line px-3 py-2 !text-bone" style={rise(4 + n)}>
               {p.code}
             </li>
           ))}
@@ -88,11 +105,19 @@ function StoryHero({ sectionRef, onFail }: { sectionRef: RefObject<HTMLElement |
   const scene = useRef<HeroScene | null>(null);
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState(0);
+  const drift = useRef<(HTMLDivElement | null)[]>([]);
+  const meter = useRef<HTMLSpanElement>(null);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     scene.current?.setProgress(p);
     setStage(p < 0.3 ? 0 : p < 0.66 ? 1 : 2);
+    // every bit of scrolling moves something: the copy drifts, the meter fills
+    CHAPTERS.forEach((centre, i) => {
+      const el = drift.current[i];
+      if (el) el.style.translate = `0 ${Math.max(-26, Math.min(26, (centre - p) * 80))}px`;
+    });
+    if (meter.current) meter.current.style.scale = `1 ${p}`;
   });
 
   useEffect(() => {
@@ -114,7 +139,8 @@ function StoryHero({ sectionRef, onFail }: { sectionRef: RefObject<HTMLElement |
         s.setProgress(scrollYProgress.get());
 
         let onScreen = true;
-        const sync = () => (onScreen && !document.hidden ? s.start() : s.stop());
+        let compiled = false;
+        const sync = () => (compiled && onScreen && !document.hidden ? s.start() : s.stop());
         const io = new IntersectionObserver(([e]) => {
           onScreen = e.isIntersecting;
           sync();
@@ -147,8 +173,12 @@ function StoryHero({ sectionRef, onFail }: { sectionRef: RefObject<HTMLElement |
           document.removeEventListener("visibilitychange", sync);
           canvas.removeEventListener("webglcontextlost", lost);
         });
-        sync();
-        setReady(true);
+        s.ready.then(() => {
+          if (dead) return;
+          compiled = true;
+          sync();
+          setReady(true);
+        });
       })
       .catch(() => !dead && onFail());
 
@@ -166,16 +196,13 @@ function StoryHero({ sectionRef, onFail }: { sectionRef: RefObject<HTMLElement |
   const jump = (i: number) => {
     const el = sectionRef.current;
     if (!el) return;
-    const top = el.offsetTop + (el.offsetHeight - window.innerHeight) * [0, 0.46, 1][i];
+    const top = el.offsetTop + (el.offsetHeight - window.innerHeight) * CHAPTERS[i];
     window.scrollTo({ top, behavior: "smooth" });
   };
 
   return (
     <div className="sticky top-0 h-[100svh] overflow-hidden" data-stage={stage} data-hero-ready={ready}>
       <div className="dotgrid absolute inset-0" />
-      <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-0" : "opacity-100"}`}>
-        <Still shot="swarm" />
-      </div>
       <div ref={host} className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`} />
       <Washes />
       <Marks />
@@ -185,17 +212,25 @@ function StoryHero({ sectionRef, onFail }: { sectionRef: RefObject<HTMLElement |
           key={s.eyebrow}
           inert={stage !== i}
           data-hero-copy={i}
-          className={`absolute inset-x-0 bottom-0 transition-[opacity,transform,filter] duration-700 ease-[var(--ease-out-expo)] ${
-            stage === i ? "opacity-100 blur-0" : `pointer-events-none opacity-0 blur-sm ${i < stage ? "-translate-y-10" : "translate-y-10"}`
-          }`}
+          data-state={stage === i ? "on" : i < stage ? "past" : "next"}
+          className={`chapter absolute inset-x-0 bottom-0 ${stage === i ? "" : "pointer-events-none"}`}
         >
           <div className="shell pb-16 md:pb-24">
-            <Copy i={i} onMount={i === 0} />
+            <div
+              ref={(el) => {
+                drift.current[i] = el;
+              }}
+            >
+              <Copy i={i} onMount={i === 0} />
+            </div>
           </div>
         </div>
       ))}
 
       <div role="group" aria-label="Hero chapters" className="absolute right-1 top-1/2 flex -translate-y-1/2 flex-col md:right-5">
+        <span aria-hidden="true" className="absolute inset-y-1 -right-0 w-px bg-line">
+          <span ref={meter} className="block h-full origin-top bg-accent" style={{ scale: "1 0" }} />
+        </span>
         {heroStory.map((s, i) => (
           <button
             key={s.eyebrow}

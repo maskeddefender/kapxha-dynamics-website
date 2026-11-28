@@ -9,7 +9,8 @@ Website for **Kapxha Dynamics Private Limited** (Jaipur, India), the company beh
 | Route               | Purpose                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------ |
 | `/`                 | Scroll-driven 3D hero, the problem, ARISMONO's six layers, four systems, backers           |
-| `/technology`       | ARISMONO, supported platforms, the four systems                                            |
+| `/technology`       | Short overview: ARISMONO and the four systems                                              |
+| `/technology/arismono` | The cognitive core: approach, six layers, platforms, systems                            |
 | `/technology/:id`   | `autonomous-mind`, `portable-interceptor`, `tactical-rover`, `nano-swarm`                  |
 | `/about`            | Company facts, principles, team (names and roles), backing and partnerships                |
 | `/join-us`          | Why join, areas of work, openings, hiring process, FAQ                                     |
@@ -25,13 +26,17 @@ Scrolling drives one 3D scene through three chapters:
 2. **Many aircraft. One mind.** — the formation opens into a linked mesh
 3. **One core. Any body.** — the aircraft dissolve into points that assemble a humanoid
 
-Everything is generated in code with [three.js](https://threejs.org) ([`src/three/heroScene.ts`](src/three/heroScene.ts)); there are no model or texture files. It draws ink line-art in the light theme and green wireframe in the dark theme.
+The drones and robot are modelled in code ([`src/three/models.ts`](src/three/models.ts)) from smooth lofted surfaces and lit as hardware with [three.js](https://threejs.org); [`src/three/heroScene.ts`](src/three/heroScene.ts) animates them. There are no model or texture files. They are generic forms, not drawings of company products.
 
-- Loaded on demand (about 140 kB gzipped), only on the home page; it pauses off-screen and in hidden tabs.
+- Motion is continuous with scroll: the aircraft fly in, bank as they move, open into a mesh, dematerialise into particles, and a scan reveals the robot.
+- Loaded on demand (about 150 kB gzipped), only on the home page. Shaders are compiled before the first frame, it pauses off-screen and in hidden tabs, and it lowers its resolution if frames run slow.
 - Visitors who prefer reduced motion, use data saver, have very weak hardware or lack hardware WebGL get still frames from [`public/hero/`](public/hero) with the same three chapters.
 - `?hero=3d` or `?hero=still` forces either mode.
 - The still frames are screenshots of the scene. Re-capture them if you change how it looks.
-- To use real footage instead, replace `<Hero />` with a `Media`-based section.
+
+## Brand
+
+The logo in [`public/brand/`](public/brand) is cropped from the company's supplied artwork. It is served as plain images and inverted to warm white on the dark theme. The header uses the mark and wordmark (with the mark's fine lines slightly thickened for small sizes); the footer and share image use the full version with the tagline.
 
 ## Tech stack
 
@@ -70,10 +75,10 @@ src/
 │   ├── site.ts   Company details, hero story, problem, ARISMONO, systems, team, careers, navigation
 │   ├── pages.ts  Principles, enquiry types, FAQs
 │   └── media.ts  Media manifest
-├── three/        The hero scene
+├── three/        Hero scene and procedural models
 ├── lib/          theme.ts, text.ts
 └── index.css     Theme tokens, typography, hover and drafting utilities
-public/           favicon, og.png, hero stills, robots.txt, sitemap.xml, theme-init.js, media/
+public/           icons, brand/, og.png, hero stills, robots.txt, sitemap.xml, theme-init.js, media/
 e2e/              Playwright suites and runner
 ```
 
@@ -113,7 +118,7 @@ CI (`.github/workflows/ci.yml`) type-checks, builds and runs the end-to-end suit
 
 ## Still needed from the company
 
-Official logo · photography and video · sign-off on copy and any figures · final domain · confirmation of the team bios and partner list.
+A vector (SVG or AI) version of the logo · photography and video · sign-off on copy and any figures · final domain · confirmation of the team bios and partner list.
 
 ## License
 

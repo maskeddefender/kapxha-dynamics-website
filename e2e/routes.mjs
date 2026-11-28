@@ -9,7 +9,7 @@ const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); };
 const browser = await chromium.launch();
 const sizes = { desktop: [1440, 900], tablet: [820, 1180], mobile: [390, 844] };
-const routes = ["/", "/technology", "/technology/autonomous-mind", "/technology/portable-interceptor", "/technology/tactical-rover", "/technology/nano-swarm", "/about", "/join-us", "/contact", "/does-not-exist", "/technology/bogus"];
+const routes = ["/", "/technology", "/technology/arismono", "/technology/autonomous-mind", "/technology/portable-interceptor", "/technology/tactical-rover", "/technology/nano-swarm", "/about", "/join-us", "/contact", "/does-not-exist", "/technology/bogus"];
 const slug = (r) => (r === "/" ? "home" : r.slice(1).replace(/\//g, "-"));
 const links = new Set();
 
@@ -91,6 +91,10 @@ for (const [vp, [width, height]] of Object.entries(sizes)) {
       const top = await page.locator("[data-stage]").evaluate((e) => Math.round(e.getBoundingClientRect().top));
       const live = await page.locator("[data-hero-copy]:not([inert])").getAttribute("data-hero-copy");
       check(`${vp} hero: scroll ${f} -> chapter ${stage}, pinned, one copy active`, got === stage && live === stage && Math.abs(top) <= 1, `stage=${got} copy=${live} top=${top}`);
+      // only the active chapter's headline may be visible (earlier ones must have left)
+      await page.waitForTimeout(700);
+      const showing = await page.evaluate(() => [...document.querySelectorAll("[data-hero-copy]")].filter((c) => [...c.querySelectorAll("h1, h2")].some((h) => [h, ...h.querySelectorAll(".rise")].filter((e) => e.classList.contains("rise")).some((e) => +getComputedStyle(e).opacity > 0.05))).map((c) => c.dataset.heroCopy).join(","));
+      check(`${vp} hero: chapter ${stage} shows only its own headline`, showing === stage, showing);
       await shot(page, { path: `${OUT}/${vp}-hero-${stage}.png` });
     }
     await page.getByRole("button", { name: /^Chapter 1/ }).click(); await page.waitForTimeout(2000);
@@ -103,6 +107,24 @@ for (const [vp, [width, height]] of Object.entries(sizes)) {
     await ctx.close();
   }
   await gl.close();
+}
+
+// ---- brand artwork and page curtain
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const art = new Map();
+  page.on("response", (r) => r.url().includes("/brand/") && art.set(new URL(r.url()).pathname, r.status()));
+  await page.goto(BASE + "/about", { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
+  const logo = await page.locator("header .brand-lockup").evaluate((e) => ({ w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height), loaded: e.complete && e.naturalWidth > 0 }));
+  check("supplied logo shows in the header at its own proportions", logo.loaded && art.get("/brand/lockup.png") === 200 && Math.abs(logo.w / logo.h - 768 / 182) < 0.15, JSON.stringify(logo));
+  await page.locator('header nav[aria-label="Primary"]').getByRole("link", { name: "Join Us" }).click();
+  const covered = await page.waitForFunction(() => [...document.querySelectorAll(".curtain")].some((c) => { const r = c.getBoundingClientRect(); return r.top < 80 && r.bottom > innerHeight - 80; }), null, { timeout: 3000 }).then(() => true, () => false);
+  check("page change runs the curtain across the screen", covered);
+  await page.waitForTimeout(1800);
+  const parked = await page.evaluate(() => [...document.querySelectorAll(".curtain")].every((c) => c.getBoundingClientRect().bottom <= 0));
+  check("curtain clears the page afterwards", parked && new URL(page.url()).pathname === "/join-us");
+  await ctx.close();
 }
 
 // ---- hero: still fallback (forced, reduced motion, and no WebGL)
@@ -126,7 +148,7 @@ for (const [name, opts, url, init] of [
   const page = await ctx.newPage();
   await page.goto(BASE + "/about", { waitUntil: "networkidle" }); await page.waitForTimeout(1500);
   const nav = page.locator('header nav[aria-label="Primary"]');
-  const labels = (await nav.locator(":scope > a, :scope > div > button").allInnerTexts()).map((t) => t.trim());
+  const labels = (await nav.locator(":scope > a, :scope > div > a").allInnerTexts()).map((t) => t.trim());
   check("header shows exactly the four pages", labels.join("|") === "Technology|About Us|Join Us|Contact", labels.join("|"));
 
   const text = await page.locator("main").innerText();
@@ -135,14 +157,32 @@ for (const [name, opts, url, init] of [
   check("About lists the team and company details, spelled as in the deck", missing.length === 0, missing.join(", "));
   check("About shows no team photographs", (await page.locator("section[aria-labelledby=team] img").count()) === 0);
 
-  await nav.getByRole("button", { name: /Technology/ }).hover(); await page.waitForTimeout(600);
-  check("Technology mega menu opens with 4 systems", (await page.locator("#menu-Technology ul a").count()) === 4);
+  const menu = page.locator("#menu-Technology");
+  const chevron = nav.getByRole("button", { name: /Technology pages/ });
+  await nav.getByRole("link", { name: "Technology", exact: true }).hover(); await page.waitForTimeout(600);
+  check("hovering Technology opens the menu: ARISMONO + 4 systems", (await menu.locator("ul a").count()) === 5);
   await shot(page, { path: `${OUT}/desktop-megamenu.png` });
+  await chevron.click(); await page.waitForTimeout(400);
+  check("mouse click on the chevron keeps the hover menu open", (await menu.count()) === 1);
   await page.keyboard.press("Escape"); await page.waitForTimeout(500);
-  check("Escape closes mega menu", (await page.locator("#menu-Technology").count()) === 0);
-  await nav.getByRole("button", { name: /Technology/ }).click(); await page.waitForTimeout(600);
-  await page.locator("#menu-Technology").getByRole("link", { name: /Tactical Rover/ }).click(); await page.waitForTimeout(1400);
-  check("mega menu link navigates and closes", new URL(page.url()).pathname === "/technology/tactical-rover" && (await page.locator("#menu-Technology").count()) === 0);
+  check("Escape closes mega menu", (await menu.count()) === 0);
+  await chevron.focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+  check("keyboard opens the menu from the chevron", (await menu.count()) === 1);
+  await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+  await nav.getByRole("link", { name: "Technology", exact: true }).click(); await page.waitForTimeout(1600);
+  check("clicking Technology opens its home page", new URL(page.url()).pathname === "/technology" && (await menu.count()) === 0);
+  const cards = await page.locator('main a[href^="/technology/"]').evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  const tall = await page.evaluate(() => document.querySelector("main").getBoundingClientRect().height / innerHeight);
+  check("Technology home is short and links ARISMONO + 4 systems", cards.length === 5 && cards[0] === "/technology/arismono" && tall < 2, `${cards.length} links, ${tall.toFixed(2)} screens`);
+  await shot(page, { path: `${OUT}/desktop-technology-home.png`, fullPage: true });
+  // still over the item after clicking: the arrow reopens it; so does leaving and coming back
+  await chevron.click(); await page.waitForTimeout(500);
+  check("after clicking through, the arrow reopens the menu", (await menu.count()) === 1);
+  await page.keyboard.press("Escape"); await page.mouse.move(700, 600); await page.waitForTimeout(500);
+  await chevron.hover(); await page.waitForTimeout(500);
+  check("leaving and returning reopens the menu on hover", (await menu.count()) === 1);
+  await menu.getByRole("link", { name: /Tactical Rover/ }).click(); await page.waitForTimeout(1600);
+  check("mega menu link navigates and closes", new URL(page.url()).pathname === "/technology/tactical-rover" && (await menu.count()) === 0);
   check("breadcrumb present on detail", (await page.locator('nav[aria-label="Breadcrumb"] a').first().innerText()).toLowerCase() === "technology");
   await page.getByRole("link", { name: /Next system/ }).scrollIntoViewIfNeeded();
   await page.getByRole("link", { name: /Next system/ }).click(); await page.waitForTimeout(1400);
@@ -150,7 +190,7 @@ for (const [name, opts, url, init] of [
   check("last system has no 'Next' link", (await page.getByRole("link", { name: /Next system/ }).count()) === 0);
 
   // ARISMONO loop
-  await page.goto(BASE + "/technology", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
+  await page.goto(BASE + "/technology/arismono", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
   const rows = page.locator("section[aria-labelledby=arismono] ol button");
   check("ARISMONO lists six layers", (await rows.count()) === 6);
   await rows.nth(3).scrollIntoViewIfNeeded(); await rows.nth(3).hover(); await page.waitForTimeout(900);

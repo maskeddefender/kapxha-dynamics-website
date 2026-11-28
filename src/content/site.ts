@@ -278,7 +278,10 @@ export const nav: readonly NavItem[] = [
     label: "Technology",
     to: "/technology",
     blurb: "ARISMONO, and four portable systems built on autonomy.",
-    children: technology.map((t) => ({ label: t.title, to: `/technology/${t.id}`, blurb: t.tagline, index: t.index })),
+    children: [
+      { label: product.name, to: "/technology/arismono", blurb: product.headline, index: "00" },
+      ...technology.map((t) => ({ label: t.title, to: `/technology/${t.id}`, blurb: t.tagline, index: t.index })),
+    ],
   },
   { label: "About Us", to: "/about" },
   { label: "Join Us", to: "/join-us" },

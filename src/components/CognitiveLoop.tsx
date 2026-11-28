@@ -35,6 +35,10 @@ export function CognitiveLoop() {
         <svg viewBox="0 0 440 440" className="block h-auto w-full" role="img" aria-label={`${product.name}: a loop of six layers — ${cognitiveLayers.map((l) => l.title).join(", ")}.`}>
           <circle cx={C} cy={C} r={R + 34} fill="none" className="stroke-bone/10" strokeDasharray="2 7" />
           <circle cx={C} cy={C} r={R} fill="none" className="stroke-bone/20" />
+          <g className="orbit" aria-hidden="true">
+            <circle cx={C} cy={C - R} r={9} className="fill-accent/20" />
+            <circle cx={C} cy={C - R} r={3.5} className="fill-accent" />
+          </g>
           {/* progress arc to the active layer */}
           <circle
             cx={C}
