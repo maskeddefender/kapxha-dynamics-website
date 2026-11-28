@@ -84,7 +84,7 @@ The chosen direction is *Cinematic Aerospace* with *Engineering Minimalism* deta
 
 ## Deployment
 
-The build output in `dist/` is a static single-page app and can be hosted anywhere. Configure the host to **rewrite all routes to `index.html`** so deep links like `/research` work (Netlify, Vercel, Cloudflare Pages and similar support this).
+The build output in `dist/` is a static single-page app and can be hosted anywhere. The repo includes a `vercel.json` that rewrites all routes to `index.html` (so deep links like `/research` work) and sets long-lived caching for built assets. On other hosts, configure the equivalent rewrite.
 
 ## Placeholders
 
