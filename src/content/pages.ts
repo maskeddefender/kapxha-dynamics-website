@@ -29,8 +29,12 @@ export const inquiryTypes = [
 
 export const joinFaqs = [
   {
-    q: "Do I have to apply to a specific role?",
-    a: "No. If you do not see a role that fits, send a general application. Tell us what you do best and what you would like to work on.",
+    q: "How do I send my application?",
+    a: "Choose an area above. Your email app opens with the subject filled in: add a few lines about yourself, attach your CV and send. If nothing opens, copy the address and write to us directly.",
+  },
+  {
+    q: "What if no area fits me?",
+    a: "Choose “Something else”. Tell us what you do best and what you would like to work on.",
   },
   {
     q: "What kind of background do you look for?",

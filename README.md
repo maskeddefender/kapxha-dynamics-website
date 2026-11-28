@@ -2,8 +2,6 @@
 
 Website for **Kapxha Dynamics Private Limited** (Jaipur, India), the company behind **ARISMONO**, a hardware-agnostic cognitive layer for autonomous defence robotics.
 
-> The repository keeps its original name, `nitimaan-website`.
-
 ## Pages
 
 | Route               | Purpose                                                                                    |
@@ -13,7 +11,7 @@ Website for **Kapxha Dynamics Private Limited** (Jaipur, India), the company beh
 | `/technology/arismono` | The cognitive core: approach, six layers, platforms, systems                            |
 | `/technology/:id`   | `autonomous-mind`, `portable-interceptor`, `tactical-rover`, `nano-swarm`                  |
 | `/about`            | Company facts, principles, team (names and roles), backing and partnerships                |
-| `/join-us`          | Why join, areas of work, openings, hiring process, FAQ                                     |
+| `/join-us`          | Apply by area of work (pre-filled email), hiring steps, FAQ; openings when listed           |
 | `/contact`          | Enquiry form (opens the visitor's email app), direct details, FAQ                          |
 
 Old addresses (`/company`, `/research`, `/solutions`, `/newsroom`) redirect to the closest current page.
@@ -47,8 +45,8 @@ React 19, TypeScript, Vite (route-level code splitting), Tailwind CSS v4, Motion
 Requires Node.js 20.19+ or 22.12+.
 
 ```bash
-git clone https://github.com/maskeddefender/nitimaan-website.git
-cd nitimaan-website
+git clone https://github.com/maskeddefender/kapxha-dynamics-website.git
+cd kapxha-dynamics-website
 npm install
 npm run dev
 ```
@@ -85,10 +83,10 @@ e2e/              Playwright suites and runner
 ## Updating content
 
 - **Copy and data:** [`src/content/site.ts`](src/content/site.ts) and [`src/content/pages.ts`](src/content/pages.ts). Each entry in `technology` becomes a card, a panel, a detail page and a menu item.
-- **Openings:** add to `positions`; while empty, Join Us shows a general-application card.
+- **Join Us:** each entry in `workAreas` is an application card. Add real vacancies to `positions` and an Open positions list appears above the cards.
 - **Images and video:** see [`public/media/README.md`](public/media/README.md).
 - After adding a system, add its URL to [`public/sitemap.xml`](public/sitemap.xml).
-- **Domain:** replace `https://nitimaan-website.vercel.app` in `src/content/site.ts`, `index.html` and `public/` when the final domain is live.
+- **Domain:** replace `https://kapxha-dynamics.vercel.app` in `src/content/site.ts`, `index.html` and `public/` when the final domain is live.
 
 ## Content rules
 
@@ -112,7 +110,7 @@ Light (warm white, the default) and dark are driven by CSS variables in [`src/in
 
 ## Deployment
 
-Connected to Vercel: a push to `main` deploys to production, other branches get preview URLs. [`vercel.json`](vercel.json) sets the single-page-app rewrite, redirects for old addresses, caching and security headers (strict Content-Security-Policy, HSTS, frame, referrer and permissions policies). `npm run preview` applies the same headers locally. If you add an external script, font or embed, extend the policy.
+Live at <https://kapxha-dynamics.vercel.app>. Connected to Vercel: a push to `main` deploys to production, other branches get preview URLs. [`vercel.json`](vercel.json) sets the single-page-app rewrite, redirects for old addresses, caching and security headers (strict Content-Security-Policy, HSTS, frame, referrer and permissions policies). `npm run preview` applies the same headers locally. If you add an external script, font or embed, extend the policy.
 
 CI (`.github/workflows/ci.yml`) type-checks, builds and runs the end-to-end suite.
 

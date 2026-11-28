@@ -99,10 +99,18 @@ for (const [vp, [width, height]] of Object.entries(sizes)) {
     }
     await page.getByRole("button", { name: /^Chapter 1/ }).click(); await page.waitForTimeout(2000);
     check(`${vp} hero: chapter button jumps back`, (await page.locator("[data-stage]").getAttribute("data-stage")) === "0");
-    // leaving and returning must not leak canvases
-    await page.goto(BASE + "/about", { waitUntil: "networkidle" });
-    await page.locator('header a[aria-label$="home"]').click(); await page.waitForTimeout(2500);
-    check(`${vp} hero: exactly one canvas after navigating back`, (await page.locator("[data-hero] canvas").count()) === 1);
+    // Leaving and returning must not leak canvases. Navigate inside the app (no reload, so the old
+    // scene has to clean itself up) and return to ?hero=3d: a plain "/" lets the page choose, and on
+    // machines without a GPU it rightly shows the still image instead.
+    for (const trip of [1, 2]) {
+      await page.locator('#site-footer a[href="/about"]').click();
+      await page.waitForURL("**/about"); await page.waitForTimeout(1800);
+      const away = await page.locator("canvas[aria-hidden]").evaluateAll((c) => c.filter((x) => x.closest("[data-hero]")).length);
+      await page.evaluate(() => { history.pushState({}, "", "/?hero=3d"); dispatchEvent(new PopStateEvent("popstate")); });
+      await page.waitForSelector('[data-hero-ready="true"]', { timeout: 30000 }).catch(() => {});
+      const back = await page.evaluate(() => ({ mode: document.querySelector("[data-hero]")?.dataset.hero, canvas: document.querySelectorAll("[data-hero] canvas").length }));
+      check(`${vp} hero: round trip ${trip} leaves no canvas behind and has exactly one on return`, away === 0 && back.mode === "3d" && back.canvas === 1, JSON.stringify({ away, ...back }));
+    }
     check(`${vp} hero: no errors`, errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
@@ -221,10 +229,24 @@ for (const [name, opts, url, init] of [
   await page.getByRole("button", { name: /Send message/ }).click(); await page.waitForTimeout(800);
   check("valid form: confirmation shown, no alerts", (await page.locator('form [role="status"]').count()) === 1 && (await page.locator('form [role="alert"]').count()) === 0);
 
-  // FAQ
+  // Join Us: apply by area
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
   await page.goto(BASE + "/join-us", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
+  const hrefs = await page.locator('#apply a[href^="mailto:"]').evaluateAll((a) => a.map((x) => decodeURIComponent(x.getAttribute("href"))));
+  check("8 application cards, each an email with its own subject and a CV prompt", hrefs.length === 8 && new Set(hrefs.map((h) => h.match(/subject=([^&]+)/)[1])).size === 8 && hrefs.every((h) => h.startsWith("mailto:business@kapxhadynamics.com?") && h.includes("attach your CV")), `${hrefs.length}`);
+  check("subject names the chosen area", hrefs[1].includes("subject=Application: Computer vision & perception — Kapxha Dynamics") && hrefs[7].includes("subject=General application"), hrefs[1]?.slice(0, 140));
+  const jt = await page.locator("main").innerText();
+  const screens = await page.evaluate(() => document.querySelector("main").getBoundingClientRect().height / innerHeight);
+  const applyTop = await page.evaluate(() => document.getElementById("apply").getBoundingClientRect().top / innerHeight);
+  check("Join Us is short, no empty-vacancy block, cards within the first screen", !/no listed vacancies|open positions/i.test(jt) && screens < 3 && applyTop < 1, `${screens.toFixed(2)} screens, cards at ${applyTop.toFixed(2)}`);
+  await shot(page, { path: `${OUT}/desktop-join.png`, fullPage: true });
+  await page.getByRole("button", { name: "Copy address" }).click(); await page.waitForTimeout(400);
+  check("copy button copies the address and confirms", (await page.evaluate(() => navigator.clipboard.readText())) === "business@kapxhadynamics.com" && (await page.getByRole("button", { name: /Copied/ }).count()) === 1);
+
+  // FAQ
   const faq = page.locator("section[aria-labelledby=faq] button[aria-expanded]");
   await faq.nth(2).scrollIntoViewIfNeeded(); await faq.nth(2).click(); await page.waitForTimeout(500);
+  check("FAQ has 5 questions", (await faq.count()) === 5);
   check("FAQ opens clicked item and closes others", (await faq.nth(2).getAttribute("aria-expanded")) === "true" && (await faq.nth(0).getAttribute("aria-expanded")) === "false");
 
   await page.reload({ waitUntil: "networkidle" }); await page.keyboard.press("Tab");

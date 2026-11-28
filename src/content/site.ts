@@ -14,7 +14,7 @@ export const site = {
   strapline: "The cognitive core for autonomous systems.",
   description:
     "Kapxha Dynamics builds ARISMONO, a hardware-agnostic cognitive layer that gives defence robotics on-board autonomy. Based in Jaipur, India.",
-  url: "https://nitimaan-website.vercel.app", // update when the final domain is live
+  url: "https://kapxha-dynamics.vercel.app", // update when the final domain is live
   contact: {
     email: "business@kapxhadynamics.com",
     location: "Jaipur, Rajasthan, India",
@@ -224,25 +224,6 @@ export const backers = [
 /* ------------------------------------------------------------------ */
 /* Careers                                                             */
 /* ------------------------------------------------------------------ */
-
-export const whyJoin = [
-  {
-    title: "Real hardware, real consequences",
-    body: "Your work leaves the screen. It moves, gets tested outdoors, and has to work.",
-  },
-  {
-    title: "Hardware and software together",
-    body: "Engineers here work across disciplines, close to the full system rather than a single layer.",
-  },
-  {
-    title: "Hard problems, high standards",
-    body: "Autonomy without GPS or a radio link leaves nowhere to hide. We value rigour and honest testing.",
-  },
-  {
-    title: "Built in India",
-    body: "A chance to help build serious defence robotics technology from Jaipur.",
-  },
-] as const;
 
 export const workAreas = [
   "Robotics & UAV/UGV control",

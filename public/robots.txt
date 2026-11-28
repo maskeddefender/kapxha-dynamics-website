@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nitimaan-website.vercel.app/sitemap.xml
+Sitemap: https://kapxha-dynamics.vercel.app/sitemap.xml

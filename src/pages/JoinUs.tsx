@@ -1,165 +1,162 @@
-import { Media } from "../components/Media";
+import { useState } from "react";
 import { Reveal, MaskLines } from "../components/Reveal";
-import { ButtonLink } from "../components/Button";
 import { Faq } from "../components/Faq";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { media } from "../content/media";
 import { joinFaqs } from "../content/pages";
-import { positions, process, site, whyJoin, workAreas } from "../content/site";
+import { positions, process, site, workAreas } from "../content/site";
 
-const applyHref = `mailto:${site.contact.email}?subject=${encodeURIComponent("General application — Kapxha Dynamics")}`;
+const body = [
+  "Name:",
+  "",
+  "A few lines about you:",
+  "",
+  "Work you are proud of (links to projects, code, papers or builds):",
+  "",
+  "Please attach your CV before sending.",
+].join("\n");
+
+/** Opens the visitor's email app with the subject and a short prompt already filled in. */
+const applyHref = (subject: string) =>
+  `mailto:${site.contact.email}?subject=${encodeURIComponent(`${subject} — Kapxha Dynamics`)}&body=${encodeURIComponent(body)}`;
+
+const cards = [
+  ...workAreas.map((area) => ({ title: area, subject: `Application: ${area}` })),
+  { title: "Something else", subject: "General application" },
+];
+
+/** For visitors whose browser has no email app set up. */
+function CopyEmail() {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(site.contact.email);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+    window.setTimeout(() => setState("idle"), 2600);
+  };
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+      <p className="text-[0.95rem] text-fog">
+        No email app? Write to{" "}
+        <span className="block select-all font-medium text-bone [overflow-wrap:anywhere] sm:inline">{site.contact.email}</span>
+      </p>
+      <button
+        type="button"
+        onClick={copy}
+        className="eyebrow min-h-11 self-start border border-line px-4 !text-bone transition-colors duration-300 hover:border-accent hover:!text-accent"
+      >
+        {state === "copied" ? "Copied ✓" : state === "failed" ? "Select and copy" : "Copy address"}
+      </button>
+      <span role="status" className="sr-only">
+        {state === "copied" ? "Email address copied" : ""}
+      </span>
+    </div>
+  );
+}
 
 export function JoinUs() {
   usePageMeta(
     "Join Us — Kapxha Dynamics",
-    "Work on autonomy, robotics and edge AI at Kapxha Dynamics in Jaipur. How we work, the areas we hire in, and how to apply.",
+    "Work on autonomy, robotics and edge AI at Kapxha Dynamics in Jaipur. Pick the area closest to your work and apply.",
   );
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden">
-        <div className="absolute inset-0 -z-20">
-          <Media slot={media.careers.hero} eager />
-        </div>
-        <div className="dotgrid absolute inset-0 -z-10 opacity-60" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
-        <div className="shell w-full pb-16 pt-44 md:pb-24">
-          <p className="eyebrow eyebrow-accent mb-8 !text-bone/80">Join Us</p>
-          <h1 className="display-xl max-w-[15ch]">
-            <MaskLines lines={["Join the People", "Building Intelligent", "Systems."]} onMount delay={0.2} />
-          </h1>
-          <div className="mt-12 flex flex-wrap gap-3">
-            <ButtonLink to="#openings">View Opportunities</ButtonLink>
-            <ButtonLink to={applyHref} variant="outline">
-              Apply Now
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
-
-      {/* Mission */}
-      <section className="bg-ink py-28 md:py-40">
-        <div className="shell grid gap-10 md:grid-cols-12">
-          <Reveal className="md:col-span-3">
-            <p className="eyebrow">Mission &amp; culture</p>
-          </Reveal>
-          <Reveal className="md:col-span-8" delay={0.1}>
-            <p className="display-md !font-normal">
-              We are giving machines the ability to perceive, decide and act on their own. We are looking for people
-              who enjoy solving difficult engineering problems and proving the answers in the real world.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Why join */}
-      <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="why">
-        <div className="shell">
-          <h2 id="why" className="display-md mb-14 max-w-[18ch]">
-            Why join Kapxha
-          </h2>
-          <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {whyJoin.map((w, i) => (
-              <Reveal as="li" key={w.title} delay={i * 0.07} className="bg-ink">
-                <div className="flex h-full min-h-[12rem] flex-col justify-between gap-10 p-6 sm:min-h-[17rem] sm:p-7 spotlight">
-                  <span className="eyebrow">0{i + 1}</span>
-                  <div>
-                    <h3 className="text-[1.35rem] font-medium leading-snug tracking-tight">{w.title}</h3>
-                    <p className="mt-3 text-[0.95rem] leading-relaxed text-fog">{w.body}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Areas */}
-      <section className="border-t border-line bg-coal py-24 md:py-36" aria-labelledby="areas">
-        <div className="shell grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <h2 id="areas" className="display-md">
-              Areas of work
-            </h2>
-            <p className="lead mt-6">Multidisciplinary teams, close to the full system.</p>
-          </div>
-          <ul className="rule md:col-span-6 md:col-start-7">
-            {workAreas.map((a, i) => (
-              <Reveal as="li" key={a} delay={i * 0.04} className="group border-b border-line">
-                <div className="flex items-baseline justify-between gap-6 py-5 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
-                  <span className="text-[1.25rem] tracking-tight md:text-[1.5rem]">{a}</span>
-                  <span className="eyebrow">0{i + 1}</span>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Open positions */}
-      <section id="openings" className="scroll-mt-16 border-t border-line bg-ink py-24 md:py-36" aria-labelledby="open">
-        <div className="shell">
-          <div className="mb-14 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <h2 id="open" className="display-md">
-              Open positions
-            </h2>
-            <p className="eyebrow">{positions.length ? `${positions.length} open` : "General applications"}</p>
+      {/* Intro + where you fit */}
+      <section className="relative overflow-hidden bg-ink pb-20 pt-32 md:pb-28 md:pt-40">
+        <div className="dotgrid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <div className="shell relative">
+          <p className="eyebrow eyebrow-accent mb-6">Join Us</p>
+          <div className="grid gap-6 md:grid-cols-12 md:items-end">
+            <h1 className="display-lg md:col-span-7">
+              <MaskLines lines={["Build what", "comes next."]} onMount delay={0.2} />
+            </h1>
+            <Reveal delay={0.25} className="md:col-span-4 md:col-start-9">
+              <p className="lead">
+                We are giving machines the ability to perceive, decide and act on their own. If you enjoy hard
+                engineering problems, we would like to hear from you.
+              </p>
+            </Reveal>
           </div>
 
-          {positions.length > 0 ? (
-            <ul className="rule">
-              {positions.map((p) => (
-                <li key={p.title} className="border-b border-line">
+          {positions.length > 0 && (
+            <div className="mt-14" aria-labelledby="open" role="region">
+              <h2 id="open" className="display-md mb-8">
+                Open positions
+              </h2>
+              <ul className="rule">
+                {positions.map((p) => (
+                  <li key={p.title} className="border-b border-line">
+                    <a
+                      href={p.href ?? applyHref(`Application: ${p.title}`)}
+                      className="row-sweep group grid items-center gap-2 py-6 md:grid-cols-12 md:gap-6 md:px-3"
+                    >
+                      <span className="text-xl font-medium tracking-tight md:col-span-5 md:text-2xl">{p.title}</span>
+                      <span className="eyebrow md:col-span-3">{p.team}</span>
+                      <span className="eyebrow md:col-span-3">
+                        {p.location} · {p.type}
+                      </span>
+                      <span aria-hidden="true" className="hidden justify-self-end group-hover:text-accent md:block">
+                        →
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div id="apply" className="mt-14 scroll-mt-24 md:mt-20">
+            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <h2 className="text-[1.6rem] font-medium tracking-tight md:text-[2rem]">Where do you fit?</h2>
+              <p className="eyebrow">Pick an area to apply by email</p>
+            </div>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {cards.map((c, i) => (
+                <Reveal as="li" key={c.title} delay={(i % 4) * 0.06}>
                   <a
-                    href={p.href ?? applyHref}
-                    className="group grid items-center gap-2 py-7 transition-colors hover:bg-graphite/50 md:grid-cols-12 md:gap-6 md:px-3"
+                    href={applyHref(c.subject)}
+                    // a compact row on phones, a taller tile from the sm breakpoint up
+                    className="spotlight lift group flex h-full items-center gap-4 border border-line bg-coal p-4 sm:min-h-[9.5rem] sm:flex-col sm:items-stretch sm:justify-between sm:gap-6 sm:p-5 md:p-6"
                   >
-                    <span className="text-xl font-medium tracking-tight md:col-span-5 md:text-2xl">{p.title}</span>
-                    <span className="eyebrow md:col-span-3">{p.team}</span>
-                    <span className="eyebrow md:col-span-3">
-                      {p.location} · {p.type}
-                    </span>
-                    <span className="hidden justify-self-end transition-transform duration-500 group-hover:translate-x-1 group-hover:text-accent md:block">
-                      →
+                    <span className="eyebrow">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="flex flex-1 items-center justify-between gap-4 sm:block sm:flex-none">
+                      <span className="block text-[1.05rem] font-medium leading-snug tracking-tight transition-colors group-hover:text-accent sm:text-[1.2rem]">
+                        {c.title}
+                      </span>
+                      <span className="eyebrow flex shrink-0 items-center gap-3 !text-bone group-hover:!text-accent sm:mt-3">
+                        <span className="sr-only sm:not-sr-only">Apply</span>
+                        <span aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-2">
+                          →
+                        </span>
+                      </span>
                     </span>
                   </a>
-                </li>
+                </Reveal>
               ))}
             </ul>
-          ) : (
-            <Reveal>
-              <div className="grid gap-10 border border-line p-6 sm:p-8 md:grid-cols-12 md:p-14">
-                <div className="md:col-span-7">
-                  <h3 className="display-md max-w-[16ch]">No listed vacancies right now.</h3>
-                  <p className="lead mt-6">
-                    We are always interested in exceptional engineers, researchers and designers. Send us a general
-                    application with your background and the work you are proudest of.
-                  </p>
-                </div>
-                <div className="flex flex-col items-start justify-end gap-4 md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9">
-                  <ButtonLink to={applyHref}>General Application</ButtonLink>
-                  <p className="eyebrow break-all !normal-case">{site.contact.email}</p>
-                </div>
-              </div>
-            </Reveal>
-          )}
+            <div className="mt-8">
+              <CopyEmail />
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Process */}
-      <section className="border-t border-line bg-coal py-24 md:py-36" aria-labelledby="process">
+      <section className="border-t border-line bg-coal py-16 md:py-20" aria-labelledby="process">
         <div className="shell">
-          <h2 id="process" className="display-md mb-14">
+          <h2 id="process" className="mb-10 text-[1.6rem] font-medium tracking-tight md:text-[2rem]">
             How we hire
           </h2>
-          <ol className="grid gap-px bg-line md:grid-cols-4">
+          <ol className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {process.map((s, i) => (
-              <Reveal as="li" key={s.step} delay={i * 0.08} className="bg-coal">
-                <div className="h-full p-6 md:min-h-[15rem] md:p-7">
+              <Reveal as="li" key={s.step} delay={i * 0.07}>
+                <div className="border-t-2 border-accent pt-4">
                   <span className="font-mono text-sm text-accent">{s.step}</span>
-                  <h3 className="mt-6 md:mt-10 text-[1.4rem] font-medium tracking-tight">{s.title}</h3>
-                  <p className="mt-3 text-[0.95rem] leading-relaxed text-fog">{s.body}</p>
+                  <h3 className="mt-2 text-[1.2rem] font-medium tracking-tight">{s.title}</h3>
+                  <p className="mt-2 text-[0.95rem] leading-relaxed text-fog">{s.body}</p>
                 </div>
               </Reveal>
             ))}
@@ -168,33 +165,14 @@ export function JoinUs() {
       </section>
 
       {/* FAQ */}
-      <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="faq">
-        <div className="shell grid gap-12 md:grid-cols-12">
-          <h2 id="faq" className="display-md md:col-span-4">
+      <section className="border-t border-line bg-ink py-16 md:py-24" aria-labelledby="faq">
+        <div className="shell grid gap-10 md:grid-cols-12">
+          <h2 id="faq" className="text-[1.6rem] font-medium tracking-tight md:col-span-4 md:text-[2rem]">
             Questions about joining
           </h2>
           <div className="md:col-span-7 md:col-start-6">
             <Faq items={joinFaqs} />
           </div>
-        </div>
-      </section>
-
-      {/* Final CTA */}
-      <section className="relative isolate overflow-hidden border-t border-line py-32 md:py-48">
-        <div className="absolute inset-0 -z-20">
-          <Media slot={media.careers.culture} />
-        </div>
-        <div className="absolute inset-0 -z-10 bg-ink/70" />
-        <div className="shell">
-          <h2 className="display-lg max-w-[14ch]">
-            <MaskLines lines={["Ready to build", "what comes next?"]} />
-          </h2>
-          <Reveal delay={0.15} className="mt-12 flex flex-wrap gap-3">
-            <ButtonLink to={applyHref}>Apply Now</ButtonLink>
-            <ButtonLink to="/about" variant="outline">
-              About us
-            </ButtonLink>
-          </Reveal>
         </div>
       </section>
     </>

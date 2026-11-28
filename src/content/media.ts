@@ -35,7 +35,6 @@ export const media = {
     hero: { video: null, image: null, alt: "Terrain contours seen from above.", scene: "contours" },
   },
   careers: {
-    hero: { video: null, image: null, alt: "Engineers at a test site.", scene: "orbit" },
     culture: { image: null, alt: "Engineers collaborating at a test site.", scene: "terrain" },
   },
 } as const;
