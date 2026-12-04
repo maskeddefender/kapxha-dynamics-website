@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AnimatePresence, MotionConfig } from "motion/react";
-import { Header } from "./components/Header";
+import { AnimatePresence, domAnimation, LazyMotion, MotionConfig } from "motion/react";
+import { Header } from "./components/header/Header";
 import { Footer } from "./components/Footer";
 import { PageTransition } from "./components/PageTransition";
 import { ScrollProgress } from "./components/ScrollProgress";
@@ -46,35 +46,41 @@ export default function App() {
 
   // Warm the other route chunks once the browser is idle so navigation feels instant.
   useEffect(() => {
-    const warm = () => Object.values(loaders).forEach((load) => void load());
+    // A warm-up can be cancelled when the visitor leaves first (Safari reports that as a failed
+    // import); that is harmless, because opening the page loads the chunk again.
+    const warm = () => Object.values(loaders).forEach((load) => load().catch(() => undefined));
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
     if (w.requestIdleCallback) w.requestIdleCallback(warm);
     else window.setTimeout(warm, 2500);
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <ScrollProgress />
-      <Spotlight />
-      <Header />
-      <ErrorBoundary resetKey={location.pathname}>
-        <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: "instant" })}>
-          <Routes location={location} key={location.pathname}>
-            <Route path="/" element={page(<Home />)} />
-            <Route path="/technology" element={page(<TechnologyHome />)} />
-            <Route path="/technology/arismono" element={page(<Arismono />)} />
-            <Route path="/technology/:id" element={page(<TechnologyDetail />)} />
-            <Route path="/about" element={page(<About />)} />
-            <Route path="/join-us" element={page(<JoinUs />)} />
-            <Route path="/contact" element={page(<Contact />)} />
-            {moved.map(([from, to]) => (
-              <Route key={from} path={from} element={<Navigate to={to} replace />} />
-            ))}
-            <Route path="*" element={page(<NotFound />)} />
-          </Routes>
-        </AnimatePresence>
-      </ErrorBoundary>
-      <Footer />
-    </MotionConfig>
+    // domAnimation covers everything the site uses (animation, exit, in-view) without the layout
+    // and drag engines; `strict` throws if a full `motion` component slips back in.
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <ScrollProgress />
+        <Spotlight />
+        <Header />
+        <ErrorBoundary resetKey={location.pathname}>
+          <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: "instant" })}>
+            <Routes location={location} key={location.pathname}>
+              <Route path="/" element={page(<Home />)} />
+              <Route path="/technology" element={page(<TechnologyHome />)} />
+              <Route path="/technology/arismono" element={page(<Arismono />)} />
+              <Route path="/technology/:id" element={page(<TechnologyDetail />)} />
+              <Route path="/about" element={page(<About />)} />
+              <Route path="/join-us" element={page(<JoinUs />)} />
+              <Route path="/contact" element={page(<Contact />)} />
+              {moved.map(([from, to]) => (
+                <Route key={from} path={from} element={<Navigate to={to} replace />} />
+              ))}
+              <Route path="*" element={page(<NotFound />)} />
+            </Routes>
+          </AnimatePresence>
+        </ErrorBoundary>
+        <Footer />
+      </MotionConfig>
+    </LazyMotion>
   );
 }

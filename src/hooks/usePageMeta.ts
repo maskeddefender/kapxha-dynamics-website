@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { site } from "../content/site";
 
-
 /** Sets title, description, canonical and Open Graph tags per page (client-side SEO basics). */
 export function usePageMeta(title: string, description: string) {
   useEffect(() => {

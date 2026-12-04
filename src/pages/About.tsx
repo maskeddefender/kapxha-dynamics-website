@@ -1,4 +1,5 @@
-import { PageHero, SectionHead } from "../components/PageHero";
+import { PageHero } from "../components/PageHero";
+import { SectionHead } from "../components/SectionHead";
 import { Reveal } from "../components/Reveal";
 import { ButtonLink } from "../components/Button";
 import { TeamList } from "../sections/TeamList";

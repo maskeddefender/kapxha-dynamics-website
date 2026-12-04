@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "import", "unicorn"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "import/no-unassigned-import": "off",
+    "unicorn/no-array-sort": "off",
+    "react/set-state-in-effect": "off",
+    "react/no-did-update-set-state": "off",
+    "react/exhaustive-effect-dependencies": "off",
+    "react/purity": "off",
+    "react/refs": "off"
+  },
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "overrides": [
+    {
+      "files": ["e2e/**"],
+      "env": {
+        "node": true,
+        "browser": true
+      },
+      "rules": {
+        "unicorn/consistent-function-scoping": "off",
+        "eslint/no-underscore-dangle": "off",
+        "eslint/no-shadow": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["dist", "docs"]
+}

@@ -1,0 +1,7 @@
+dist
+docs
+node_modules
+package-lock.json
+public/brand
+public/hero
+e2e/.out

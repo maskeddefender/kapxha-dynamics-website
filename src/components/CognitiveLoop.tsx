@@ -32,7 +32,12 @@ export function CognitiveLoop() {
   return (
     <div ref={ref} className="grid items-center gap-12 lg:grid-cols-12" data-active={active}>
       <figure className="mx-auto w-full max-w-[34rem] lg:col-span-6">
-        <svg viewBox="0 0 440 440" className="block h-auto w-full" role="img" aria-label={`${product.name}: a loop of six layers — ${cognitiveLayers.map((l) => l.title).join(", ")}.`}>
+        <svg
+          viewBox="0 0 440 440"
+          className="block h-auto w-full"
+          role="img"
+          aria-label={`${product.name}: a loop of six layers — ${cognitiveLayers.map((l) => l.title).join(", ")}.`}
+        >
           <circle cx={C} cy={C} r={R + 34} fill="none" className="stroke-bone/10" strokeDasharray="2 7" />
           <circle cx={C} cy={C} r={R} fill="none" className="stroke-bone/20" />
           <g className="orbit" aria-hidden="true">
@@ -57,10 +62,28 @@ export function CognitiveLoop() {
             const on = i === active;
             return (
               <g key={l.title} onMouseEnter={() => pick(i)} onClick={() => pick(i)} className="cursor-pointer">
-                <line x1={ix} y1={iy} x2={x} y2={y} className={`transition-all duration-500 ${on ? "stroke-accent" : "stroke-bone/15"}`} strokeDasharray={on ? "none" : "3 5"} />
+                <line
+                  x1={ix}
+                  y1={iy}
+                  x2={x}
+                  y2={y}
+                  className={`transition-all duration-500 ${on ? "stroke-accent" : "stroke-bone/15"}`}
+                  strokeDasharray={on ? "none" : "3 5"}
+                />
                 <circle cx={x} cy={y} r={30} fill="transparent" />
-                <circle cx={x} cy={y} r={on ? 24 : 19} strokeWidth={1.5} className={`transition-all duration-500 ${on ? "fill-accent stroke-accent" : "fill-ink stroke-bone/50"}`} />
-                <text x={x} y={y + 4} textAnchor="middle" className={`font-mono text-[11px] ${on ? "fill-ink" : "fill-bone"}`}>
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={on ? 24 : 19}
+                  strokeWidth={1.5}
+                  className={`transition-all duration-500 ${on ? "fill-accent stroke-accent" : "fill-ink stroke-bone/50"}`}
+                />
+                <text
+                  x={x}
+                  y={y + 4}
+                  textAnchor="middle"
+                  className={`font-mono text-[11px] ${on ? "fill-ink" : "fill-bone"}`}
+                >
                   {l.index}
                 </text>
               </g>
@@ -69,12 +92,20 @@ export function CognitiveLoop() {
           {/* the core: a chip */}
           <g className="stroke-bone/60" fill="none" strokeWidth={1.4}>
             {[-33, -11, 11, 33].map((o) => (
-              <path key={o} d={`M${C + o} ${C - 72}v14M${C + o} ${C + 58}v14M${C - 72} ${C + o}h14M${C + 58} ${C + o}h14`} />
+              <path
+                key={o}
+                d={`M${C + o} ${C - 72}v14M${C + o} ${C + 58}v14M${C - 72} ${C + o}h14M${C + 58} ${C + o}h14`}
+              />
             ))}
             <rect x={C - 58} y={C - 58} width={116} height={116} rx={13} className="fill-coal stroke-bone/80" />
             <rect x={C - 49} y={C - 49} width={98} height={98} rx={7} className="stroke-accent/70" />
           </g>
-          <text x={C} y={C - 2} textAnchor="middle" className="fill-bone font-mono text-[12.5px] font-semibold tracking-[0.06em]">
+          <text
+            x={C}
+            y={C - 2}
+            textAnchor="middle"
+            className="fill-bone font-mono text-[12.5px] font-semibold tracking-[0.06em]"
+          >
             {product.name}
           </text>
           <text x={C} y={C + 18} textAnchor="middle" className="fill-ash font-mono text-[8.5px] tracking-[0.2em]">
@@ -99,11 +130,15 @@ export function CognitiveLoop() {
               >
                 <span className="flex items-baseline gap-5">
                   <span className={`eyebrow w-7 shrink-0 ${on ? "!text-accent" : ""}`}>{l.index}</span>
-                  <span className={`text-[1.35rem] font-medium tracking-tight transition-colors duration-500 md:text-[1.65rem] ${on ? "text-bone" : "text-ash group-hover:text-bone"}`}>
+                  <span
+                    className={`text-[1.35rem] font-medium tracking-tight transition-colors duration-500 md:text-[1.65rem] ${on ? "text-bone" : "text-ash group-hover:text-bone"}`}
+                  >
                     {l.title}
                   </span>
                 </span>
-                <span className={`grid transition-[grid-template-rows,opacity] duration-700 ease-[var(--ease-out-expo)] ${on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <span
+                  className={`grid transition-[grid-template-rows,opacity] duration-700 ease-[var(--ease-out-expo)] ${on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+                >
                   <span className="overflow-hidden">
                     <span className="block max-w-md pl-12 pt-2 text-[0.97rem] leading-relaxed text-fog">{l.body}</span>
                   </span>

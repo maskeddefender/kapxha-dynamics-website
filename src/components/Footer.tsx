@@ -1,11 +1,21 @@
+import { useRef } from "react";
+import { useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
-import { Reveal } from "./Reveal";
+import { BrandSignature } from "./BrandSignature";
+import { LogoAssembly } from "./LogoAssembly";
+import { ASSEMBLE } from "../scenes/assembly";
+import { useSeenOnce } from "../hooks/useSeenOnce";
 import { site, technology } from "../content/site";
 
-const link = "group inline-flex min-h-11 items-center text-[0.95rem] text-bone/90 transition-[color,transform] duration-300 hover:translate-x-1 hover:text-accent lg:min-h-8";
+const link =
+  "group inline-flex min-h-11 items-center text-[0.95rem] text-bone/90 transition-[color,transform] duration-300 hover:translate-x-1 hover:text-accent lg:min-h-8";
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const reduce = useReducedMotion();
+  const signature = useRef<HTMLDivElement>(null);
+  // the logo assembles the first time it comes into view on each page load
+  const play = useSeenOnce(signature);
   const company = [
     { label: "About Us", to: "/about" },
     { label: "Join Us", to: "/join-us" },
@@ -80,17 +90,11 @@ export function Footer() {
         </nav>
       </div>
 
-      <Reveal className="shell pb-10 pt-4">
-        <img
-          src="/brand/full.png"
-          alt="Kapxha Dynamics. Advancing Intelligence From the Skies, Above and Beyond."
-          width={2204}
-          height={623}
-          loading="lazy"
-          decoding="async"
-          className="brand mx-auto h-auto w-full max-w-[68rem]"
-        />
-      </Reveal>
+      <div className="shell pb-10 pt-4">
+        <BrandSignature ref={signature} play={play} after={reduce ? 0 : ASSEMBLE} />
+      </div>
+
+      {!reduce && <LogoAssembly play={play} target={signature} />}
 
       <div className="shell flex flex-col gap-2 border-t border-line py-6 text-[0.8rem] text-ash sm:flex-row sm:justify-between">
         <p>

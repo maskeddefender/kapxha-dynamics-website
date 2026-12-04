@@ -6,8 +6,7 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import { media } from "../content/media";
 import { contactFaqs, inquiryTypes } from "../content/pages";
 import { site } from "../content/site";
-
-type Errors = Partial<Record<"name" | "email" | "message", string>>;
+import { contactHref, readContactForm, validateContact, type ContactErrors } from "../lib/contactForm";
 
 const field =
   "mt-2 block w-full min-h-12 border border-line bg-coal px-4 py-3 text-[1rem] text-bone placeholder:text-ash transition-colors duration-300 hover:border-bone/40 focus:border-bone";
@@ -18,41 +17,31 @@ export function Contact() {
     "Get in touch with Kapxha Dynamics in Jaipur about partnerships, technology, press or careers.",
   );
   const form = useRef<HTMLFormElement>(null);
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<ContactErrors>({});
   const [sent, setSent] = useState(false);
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    const v = (k: string) => String(d.get(k) ?? "").trim();
-    const next: Errors = {};
-    if (!v("name")) next.name = "Please tell us your name.";
-    if (!/^\S+@\S+\.\S+$/.test(v("email"))) next.email = "Enter a valid email address.";
-    if (v("message").length < 10) next.message = "Please write a few words about what you need.";
-    setErrors(next);
+    const values = readContactForm(new FormData(e.currentTarget));
+    const found = validateContact(values);
+    setErrors(found);
     setSent(false);
-    const first = (Object.keys(next) as (keyof Errors)[])[0];
-    if (first) {
-      form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    const [firstInvalid] = Object.keys(found);
+    if (firstInvalid) {
+      form.current?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
       return;
     }
-
-    const type = inquiryTypes.find((t) => t.id === v("type")) ?? inquiryTypes[0];
-    const lines = [v("message"), "", `— ${v("name")}`];
-    if (v("org")) lines.push(`Organisation: ${v("org")}`);
-    lines.push(`Reply to: ${v("email")}`);
-    const body = lines.join("\n");
-    window.location.href = `mailto:${site.contact.email}?subject=${encodeURIComponent(`${type.label} — ${v("name")}`)}&body=${encodeURIComponent(body)}`;
+    window.location.href = contactHref(values);
     setSent(true);
   };
 
-  const err = (k: keyof Errors) =>
+  const err = (k: keyof ContactErrors) =>
     errors[k] ? (
       <p id={`${k}-err`} role="alert" className="mt-2 text-[0.85rem] text-danger">
         {errors[k]}
       </p>
     ) : null;
-  const a11y = (k: keyof Errors) => ({
+  const a11y = (k: keyof ContactErrors) => ({
     "aria-invalid": errors[k] ? true : undefined,
     "aria-describedby": errors[k] ? `${k}-err` : undefined,
   });
@@ -74,7 +63,10 @@ export function Contact() {
               <ul className="rule mt-10">
                 <li className="border-b border-line py-5">
                   <p className="eyebrow">Email</p>
-                  <a href={`mailto:${site.contact.email}`} className="inline-flex min-h-11 items-center break-all text-[1.05rem] hover:text-accent">
+                  <a
+                    href={`mailto:${site.contact.email}`}
+                    className="inline-flex min-h-11 items-center break-all text-[1.05rem] hover:text-accent"
+                  >
                     {site.contact.email}
                   </a>
                 </li>
@@ -87,7 +79,13 @@ export function Contact() {
           </div>
 
           <Reveal className="lg:col-span-7 lg:col-start-6" delay={0.1}>
-            <form ref={form} onSubmit={submit} noValidate aria-label="Contact form" className="grid gap-6 sm:grid-cols-2">
+            <form
+              ref={form}
+              onSubmit={submit}
+              noValidate
+              aria-label="Contact form"
+              className="grid gap-6 sm:grid-cols-2"
+            >
               <div className="sm:col-span-2">
                 <label htmlFor="type" className="eyebrow">
                   I’m writing about
@@ -104,14 +102,30 @@ export function Contact() {
                 <label htmlFor="name" className="eyebrow">
                   Name
                 </label>
-                <input id="name" name="name" type="text" autoComplete="name" required className={field} {...a11y("name")} />
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  className={field}
+                  {...a11y("name")}
+                />
                 {err("name")}
               </div>
               <div>
                 <label htmlFor="email" className="eyebrow">
                   Email
                 </label>
-                <input id="email" name="email" type="email" autoComplete="email" required className={field} {...a11y("email")} />
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  className={field}
+                  {...a11y("email")}
+                />
                 {err("email")}
               </div>
               <div className="sm:col-span-2">
@@ -124,7 +138,14 @@ export function Contact() {
                 <label htmlFor="message" className="eyebrow">
                   Message
                 </label>
-                <textarea id="message" name="message" rows={6} required className={`${field} resize-y`} {...a11y("message")} />
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={6}
+                  required
+                  className={`${field} resize-y`}
+                  {...a11y("message")}
+                />
                 {err("message")}
               </div>
               <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">

@@ -1,0 +1,95 @@
+/* Design tokens, the light and dark palettes, and element defaults. */
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  /* Role-named palette; values come from the theme blocks below. */
+  --color-ink: #f5f3ec;
+  --color-coal: #ebe8df;
+  --color-graphite: #e0dcd1;
+  --color-steel: #bfbbae;
+  --color-line: rgb(11 13 12 / 0.16);
+  --color-ash: #55595a;
+  --color-fog: #353a37;
+  --color-bone: #0b0d0c;
+  --color-accent: #0a6b31;
+  --color-danger: #ad1f17;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Theme tokens ----------
+   Utilities (bg-ink, text-bone, …) read these variables, so flipping
+   [data-theme] re-colours the whole site. Names describe role, not value:
+   ink = page background, bone = primary text.
+   Light: ink line-art on warm white. Dark: green wireframe on black. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f5f3ec;
+  --color-coal: #ebe8df;
+  --color-graphite: #e0dcd1;
+  --color-steel: #bfbbae;
+  --color-line: rgb(11 13 12 / 0.16);
+  --color-ash: #55595a;
+  --color-fog: #353a37;
+  --color-bone: #0b0d0c;
+  --color-accent: #0a6b31;
+  --color-danger: #ad1f17;
+  --rgb-ink: 245 243 236;
+  --rgb-bone: 11 13 12;
+  --rgb-accent: 10 107 49;
+  --rgb-fill: 226 223 212;
+  --rgb-glow: 255 255 255;
+  --glow-alpha: 0.75;
+  --line-boost: 1.8;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #070908;
+  --color-coal: #0d110f;
+  --color-graphite: #161c19;
+  --color-steel: #28312c;
+  --color-line: rgb(236 235 230 / 0.15);
+  --color-ash: #8c958f;
+  --color-fog: #bcc3be;
+  --color-bone: #eeede7;
+  --color-accent: #45e576;
+  --color-danger: #ff7566;
+  --rgb-ink: 7 9 8;
+  --rgb-bone: 238 237 231;
+  --rgb-accent: 69 229 118;
+  --rgb-fill: 22 30 25;
+  --rgb-glow: 38 84 56;
+  --glow-alpha: 0.32;
+  --line-boost: 1.15;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100svh;
+  overflow-x: hidden;
+}
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

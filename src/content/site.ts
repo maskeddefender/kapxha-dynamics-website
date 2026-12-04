@@ -34,7 +34,7 @@ export const heroStory = [
   },
   {
     eyebrow: "Nano swarm",
-    lines: ["Many aircraft.", "One mind."],
+    lines: ["Many autonomous", "systems.", "One mind."],
     body: "Graph-based multi-agent consensus coordinates roles across a decentralised, self-healing mesh.",
   },
   {
@@ -45,23 +45,68 @@ export const heroStory = [
 ] as const;
 
 /* ------------------------------------------------------------------ */
+/* One platform                                                        */
+/* ------------------------------------------------------------------ */
+
+export const platformStory = {
+  eyebrow: "From remote control to cognitive awareness",
+  lines: ["One platform.", "Many possibilities."],
+  body: "We build the software that gives a machine its mind: perception, decision and coordination in one autonomy stack, developed to move across aerial, ground, surface and robotic platforms.",
+} as const;
+
+export const highlights = [
+  {
+    title: "Our own core IP",
+    body: "ARISMONO is autonomy software we build ourselves: the part that turns a passive platform into a reasoning agent.",
+  },
+  {
+    title: "Our technology",
+    body: "Vision and inertial sensing computed on board, designed to work without GPS, radio or radar.",
+  },
+  {
+    title: "Our pace of development",
+    body: "Ideas move from simulation to a test rig to real flights, and what we learn goes into the next build.",
+  },
+] as const;
+
+/** Uses beyond defence. */
+export const applications = [
+  {
+    title: "Search and rescue",
+    body: "Cooperative search by multi-agent swarms in places with no signal.",
+  },
+  {
+    title: "Maritime tracking",
+    body: "Resilient tracking across thermal and optical cameras in noisy conditions.",
+  },
+  {
+    title: "Security robotics",
+    body: "Continuous spatial reasoning and anomaly detection across complex sites.",
+  },
+  {
+    title: "Autonomous docking",
+    body: "Precision landing without radio beacons or visual markers.",
+  },
+] as const;
+
+/* ------------------------------------------------------------------ */
 /* The problem                                                         */
 /* ------------------------------------------------------------------ */
 
 export const problems = [
   {
-    id: "tether",
+    id: "link",
     eyebrow: "The human tether",
-    title: "Remote-controlled systems are fragile.",
-    body: "Most tactical unmanned aerial and ground vehicles still depend on human operators and radio links. If the connection is cut or spoofed, the platform is lost or fails its mission.",
-    points: ["Manual dependency", "Human latency slows operations", "A link that can be cut or spoofed"],
+    title: "Cut the link, and the mission goes on.",
+    body: "A remote-controlled platform is lost when its radio link is cut or spoofed. With the decision-making on board, it keeps flying the mission.",
+    points: ["No operator in the loop for every move", "No continuous signal to jam or trace"],
   },
   {
-    id: "blackout",
+    id: "navigation",
     eyebrow: "The contested blackout",
-    title: "Jamming breaks navigation.",
-    body: "Where GNSS and GPS are actively jammed, conventional autonomy drifts, loses navigation and loses the target. Continuous radio emissions also give away both the platform and the operator.",
-    points: ["GNSS and GPS jamming", "Drift and target loss", "RF emissions that can be traced"],
+    title: "Jam GPS, and it still knows where it is.",
+    body: "Systems that depend on satellite positioning drift when it is jammed. Visual and inertial odometry reads position from the ground itself.",
+    points: ["Camera and IMU instead of GPS", "Computed entirely at the edge"],
   },
 ] as const;
 
@@ -76,11 +121,19 @@ export const product = {
 } as const;
 
 export const cognitiveLayers = [
-  { index: "01", title: "Perception", body: "Fuses raw sensor feeds, including thermal, visible and depth, at high speed." },
+  {
+    index: "01",
+    title: "Perception",
+    body: "Fuses raw sensor feeds, including thermal, visible and depth, at high speed.",
+  },
   { index: "02", title: "Interpretation", body: "Decodes visual semantics and identifies tactical hazard profiles." },
   { index: "03", title: "Decision", body: "Executes local task planning and dynamic routing in real time." },
   { index: "04", title: "Action", body: "Drives physical attitude actuators using predictive control laws." },
-  { index: "05", title: "Adaptation", body: "Self-heals and retrains neural weights to handle loss of field of view or thrust." },
+  {
+    index: "05",
+    title: "Adaptation",
+    body: "Self-heals and retrains neural weights to handle loss of field of view or thrust.",
+  },
   { index: "06", title: "Communication", body: "Coordinates multi-agent consensus through distributed swarming." },
 ] as const;
 
@@ -141,7 +194,12 @@ export const technology: readonly System[] = [
       "A shoulder-mounted dual-silo launcher.",
       "It enables a single frontline soldier to lock a target, launch low-cost interceptors and neutralise dynamic aerial threats.",
     ],
-    capabilities: ["Dual-tube silo launcher", "Pocket GCS interface", "Visual-servoing tracking", "Low-cost interceptors"],
+    capabilities: [
+      "Dual-tube silo launcher",
+      "Pocket GCS interface",
+      "Visual-servoing tracking",
+      "Low-cost interceptors",
+    ],
     media: "interceptor",
   },
   {
@@ -155,7 +213,12 @@ export const technology: readonly System[] = [
       "A rugged, all-terrain ground vehicle with advanced tubular roll-cage engineering.",
       "It uses near-infrared depth sensors to construct real-time 3D point-cloud maps under complete RF silence.",
     ],
-    capabilities: ["All-terrain high climbs", "3D point-cloud mapping", "Obstacle-dodging logic", "Offline target search"],
+    capabilities: [
+      "All-terrain high climbs",
+      "3D point-cloud mapping",
+      "Obstacle-dodging logic",
+      "Offline target search",
+    ],
     media: "rover",
   },
   {
@@ -190,7 +253,8 @@ export const team: readonly Person[] = [
   {
     name: "Nitimaan Mathur",
     role: "Chief Executive Officer",
-    focus: "Ex-DRDO. Nanomaterials and mission-critical military systems; leads commercial strategy and deep-tech vision.",
+    focus:
+      "Ex-DRDO. Nanomaterials and mission-critical military systems; leads commercial strategy and deep-tech vision.",
   },
   {
     name: "Bhavik Jain",

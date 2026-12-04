@@ -1,6 +1,9 @@
-import { useState } from "react";
-import { Reveal, MaskLines } from "../components/Reveal";
+import { PageHero } from "../components/PageHero";
+import { Reveal } from "../components/Reveal";
+import { media } from "../content/media";
+import { CopyEmail } from "../components/CopyEmail";
 import { Faq } from "../components/Faq";
+import { mailtoHref } from "../lib/mailto";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { joinFaqs } from "../content/pages";
 import { positions, process, site, workAreas } from "../content/site";
@@ -16,45 +19,12 @@ const body = [
 ].join("\n");
 
 /** Opens the visitor's email app with the subject and a short prompt already filled in. */
-const applyHref = (subject: string) =>
-  `mailto:${site.contact.email}?subject=${encodeURIComponent(`${subject} — Kapxha Dynamics`)}&body=${encodeURIComponent(body)}`;
+const applyHref = (subject: string) => mailtoHref(`${subject} — ${site.name}`, body);
 
 const cards = [
   ...workAreas.map((area) => ({ title: area, subject: `Application: ${area}` })),
   { title: "Something else", subject: "General application" },
 ];
-
-/** For visitors whose browser has no email app set up. */
-function CopyEmail() {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(site.contact.email);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
-    window.setTimeout(() => setState("idle"), 2600);
-  };
-  return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-      <p className="text-[0.95rem] text-fog">
-        No email app? Write to{" "}
-        <span className="block select-all font-medium text-bone [overflow-wrap:anywhere] sm:inline">{site.contact.email}</span>
-      </p>
-      <button
-        type="button"
-        onClick={copy}
-        className="eyebrow min-h-11 self-start border border-line px-4 !text-bone transition-colors duration-300 hover:border-accent hover:!text-accent"
-      >
-        {state === "copied" ? "Copied ✓" : state === "failed" ? "Select and copy" : "Copy address"}
-      </button>
-      <span role="status" className="sr-only">
-        {state === "copied" ? "Email address copied" : ""}
-      </span>
-    </div>
-  );
-}
 
 export function JoinUs() {
   usePageMeta(
@@ -64,23 +34,17 @@ export function JoinUs() {
 
   return (
     <>
-      {/* Intro + where you fit */}
-      <section className="relative overflow-hidden bg-ink pb-20 pt-32 md:pb-28 md:pt-40">
-        <div className="dotgrid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        <div className="shell relative">
-          <p className="eyebrow eyebrow-accent mb-6">Join Us</p>
-          <div className="grid gap-6 md:grid-cols-12 md:items-end">
-            <h1 className="display-lg md:col-span-7">
-              <MaskLines lines={["Build what", "comes next."]} onMount delay={0.2} />
-            </h1>
-            <Reveal delay={0.25} className="md:col-span-4 md:col-start-9">
-              <p className="lead">
-                We are giving machines the ability to perceive, decide and act on their own. If you enjoy hard
-                engineering problems, we would like to hear from you.
-              </p>
-            </Reveal>
-          </div>
+      <PageHero
+        eyebrow="Join Us"
+        lines={["Build what", "comes next."]}
+        slot={media.careers.hero}
+        lead="We are giving machines the ability to perceive, decide and act on their own. If you enjoy hard engineering problems, we would like to hear from you."
+        size="lg"
+      />
 
+      {/* where you fit */}
+      <section className="bg-ink pb-20 pt-2 md:pb-28">
+        <div className="shell">
           {positions.length > 0 && (
             <div className="mt-14" aria-labelledby="open" role="region">
               <h2 id="open" className="display-md mb-8">
@@ -128,7 +92,10 @@ export function JoinUs() {
                       </span>
                       <span className="eyebrow flex shrink-0 items-center gap-3 !text-bone group-hover:!text-accent sm:mt-3">
                         <span className="sr-only sm:not-sr-only">Apply</span>
-                        <span aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-2">
+                        <span
+                          aria-hidden="true"
+                          className="transition-transform duration-500 group-hover:translate-x-2"
+                        >
                           →
                         </span>
                       </span>

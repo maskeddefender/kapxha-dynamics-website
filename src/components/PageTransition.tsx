@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 
 const wipe = [0.76, 0, 0.24, 1] as const;
 let arrived = false; // the very first page load is not a transition
@@ -14,16 +14,16 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <motion.main
+      <m.main
         id="main"
         initial={{ opacity: first ? 1 : 0 }}
         animate={{ opacity: 1, transition: { duration: 0.4, delay: first ? 0 : 0.1 } }}
         exit={{ opacity: 0.999, transition: { duration: reduce ? 0.15 : 0.5 } }}
       >
         {children}
-      </motion.main>
+      </m.main>
       {!reduce && (
-        <motion.div
+        <m.div
           aria-hidden="true"
           className="curtain"
           initial={{ y: first ? "-102%" : "0%" }}
@@ -31,7 +31,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
           exit={{ y: ["102%", "0%"], transition: { duration: 0.5, ease: wipe } }}
         >
           <img src="/brand/mark.png" alt="" width={644} height={212} className="brand h-auto w-40 md:w-56" />
-        </motion.div>
+        </m.div>
       )}
     </>
   );

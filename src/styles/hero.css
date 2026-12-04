@@ -1,0 +1,168 @@
+/* Drafting details and the home hero's own animation. */
+
+/* ---------- Drafting details ---------- */
+.dotgrid {
+  background-image: radial-gradient(rgb(var(--rgb-bone) / 0.16) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+.crosshair {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  background: var(--color-accent);
+}
+.crosshair::before {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.crosshair::after {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+/* short portrait phones: tighten the hero copy so the graphic keeps its room */
+@media (orientation: portrait) and (max-height: 760px) {
+  .hero-copy .eyebrow-accent {
+    margin-bottom: 0.75rem;
+  }
+  .hero-copy .lead {
+    margin-top: 0.75rem;
+    font-size: 0.93rem;
+    line-height: 1.45;
+  }
+  .hero-copy h1,
+  .hero-copy h2 {
+    font-size: 2.05rem;
+  }
+  .hero-copy > div,
+  .hero-copy > ul {
+    margin-top: 1rem;
+  }
+  .hero-copy a {
+    padding: 0.7rem 1rem;
+    font-size: 0.86rem;
+    gap: 0.5rem;
+  }
+}
+
+/* still hero: the frame fills the section; on tall screens it gets its own room above the words */
+.still-art {
+  position: absolute;
+  inset: 0;
+}
+@media (max-aspect-ratio: 21/20) {
+  .still-art {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+    aspect-ratio: 390 / 450;
+  }
+  .still-art img {
+    object-position: top;
+  }
+  .still-washes {
+    display: none;
+  }
+  .still-copy {
+    padding-top: 0.5rem;
+  }
+}
+
+/* hero chapters: lines leave upward and arrive from below, one after another */
+.chapter .rise {
+  opacity: 0;
+  transform: translateY(38px);
+  filter: blur(10px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s var(--ease-out-expo),
+    filter 0.5s ease;
+}
+.chapter[data-state="past"] .rise {
+  transform: translateY(-38px);
+}
+.chapter[data-state="on"] .rise {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-delay: calc(var(--i) * 75ms + 110ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter .rise {
+    transition: none;
+    filter: none;
+  }
+}
+
+@keyframes scroll-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(200%);
+  }
+}
+.scroll-cue {
+  animation: scroll-cue 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue {
+    animation: none;
+  }
+}
+
+/* a header scene melts into the page below it rather than ending on a hard edge */
+.holo-canvas {
+  mask-image: linear-gradient(to bottom, #000 90%, transparent);
+}
+
+/* drag to turn the models */
+.hero-stage,
+.holo-stage {
+  cursor: grab;
+}
+.hero-stage[data-dragging],
+.holo-stage[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+.hero-stage a,
+.hero-stage button {
+  cursor: pointer;
+}
+.drag-hint {
+  transition: opacity 0.6s ease;
+}
+.hero-stage[data-turned] .drag-hint,
+.holo-stage[data-turned] .drag-hint {
+  opacity: 0;
+}
+@keyframes drag-hint-turn {
+  0%,
+  60% {
+    transform: rotate(0);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+.drag-hint-icon {
+  display: inline-block;
+  color: var(--color-accent);
+  animation: drag-hint-turn 3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drag-hint-icon {
+    animation: none;
+  }
+}

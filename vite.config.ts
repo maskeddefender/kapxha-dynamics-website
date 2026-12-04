@@ -12,6 +12,20 @@ const previewHeaders = Object.fromEntries(
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   preview: { headers: previewHeaders },
-  // the three.js hero is a single lazy chunk, loaded only on the home page
-  build: { target: "es2022", chunkSizeWarningLimit: 600 },
+  build: {
+    target: "es2022",
+    // the three.js hero is its own lazy chunk, loaded only on the home page
+    chunkSizeWarningLimit: 700,
+    rolldownOptions: {
+      output: {
+        // libraries change far less often than the app, so they get their own long-cached chunks
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            { name: "motion", test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 });

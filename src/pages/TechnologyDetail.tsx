@@ -1,13 +1,17 @@
 import { useParams } from "react-router-dom";
-import { PageHero, SectionHead } from "../components/PageHero";
+import { PageHero } from "../components/PageHero";
+import { SectionHead } from "../components/SectionHead";
 import { Reveal } from "../components/Reveal";
-import { SceneCard } from "../components/SceneCard";
+import { SystemCard } from "../components/SystemCard";
 import { PrevNext } from "../components/PrevNext";
 import { CtaBand } from "../sections/CtaBand";
+import { StoryCanvas } from "../components/StoryCanvas";
+import { systemStory } from "../scenes/stories/systems";
 import { NotFound } from "./NotFound";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { splitTitle } from "../lib/text";
-import { media } from "../content/media";
+import { HoloCanvas } from "../components/HoloCanvas";
+import { systemScenes } from "../scenes/holo";
 import { technology } from "../content/site";
 
 export function TechnologyDetail() {
@@ -23,13 +27,14 @@ export function TechnologyDetail() {
   const prev = technology[i - 1];
   const next = technology[i + 1];
   const others = technology.filter((o) => o.id !== t.id);
+  const story = systemStory(t);
 
   return (
     <>
       <PageHero
         eyebrow={t.kicker}
         lines={splitTitle(t.title)}
-        slot={media.technology[t.media]}
+        visual={<HoloCanvas key={t.id} scene={systemScenes[t.media]} hint />}
         crumbs={[{ label: "Technology", to: "/technology" }, { label: t.title }]}
         lead={t.tagline}
         size="lg"
@@ -53,6 +58,17 @@ export function TechnologyDetail() {
         </div>
       </section>
 
+      <section className="border-t border-line bg-coal py-24 text-bone md:py-36" aria-labelledby="how">
+        <div className="shell">
+          <SectionHead id="how" eyebrow="How it works" lines={["Step", "by step."]} twoTone />
+          <Reveal>
+            <div className="border border-line bg-ink">
+              <StoryCanvas key={t.id} story={story} />
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="border-t border-line bg-coal py-24 md:py-36" aria-labelledby="capabilities">
         <div className="shell">
           <SectionHead id="capabilities" eyebrow="Capabilities" lines={["What it", "brings."]} />
@@ -72,10 +88,10 @@ export function TechnologyDetail() {
       <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="others">
         <div className="shell">
           <SectionHead id="others" eyebrow="Also in the range" lines={["Other", "systems."]} />
-          <ul className="grid gap-x-6 gap-y-14 md:grid-cols-3">
+          <ul className="grid gap-6 md:grid-cols-3">
             {others.map((s, n) => (
               <Reveal as="li" key={s.id} delay={n * 0.08}>
-                <SceneCard to={`/technology/${s.id}`} index={s.index} title={s.title} body={s.body} slot={media.technology[s.media]} />
+                <SystemCard system={s} />
               </Reveal>
             ))}
           </ul>

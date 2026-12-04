@@ -1,0 +1,185 @@
+/* Decorative motion and hover treatments used across pages. */
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 48s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---------- Hover craft ---------- */
+
+/* Soft accent light that follows the cursor (positions set by <Spotlight />) */
+.spotlight {
+  position: relative;
+}
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid rgb(var(--rgb-accent) / 0.55);
+  background: radial-gradient(
+    22rem circle at var(--mx, 50%) var(--my, 50%),
+    rgb(var(--rgb-accent) / 0.17),
+    transparent 65%
+  );
+  transition: opacity 0.45s ease;
+}
+.spotlight:hover::after,
+.spotlight:focus-within::after {
+  opacity: 1;
+}
+
+.lift {
+  transition:
+    transform 0.7s var(--ease-out-expo),
+    box-shadow 0.7s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 36px 60px -36px rgb(var(--rgb-accent) / 0.55);
+  }
+}
+
+/* Accent wash that sweeps across a row */
+.row-sweep {
+  position: relative;
+  isolation: isolate;
+}
+.row-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(var(--rgb-accent) / 0.13), rgb(var(--rgb-accent) / 0.03));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.row-sweep:hover::before,
+.row-sweep:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* ---------- Page curtain ---------- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: var(--color-coal);
+  border-block: 2px solid var(--color-accent);
+}
+
+/* ---------- Brand artwork: the supplied logo (black ink on transparent) ----------
+   Plain images, inverted to warm white on the dark theme. */
+.brand {
+  display: block;
+  max-width: 100%;
+}
+[data-theme="dark"] .brand {
+  filter: invert(0.93);
+}
+
+/* a bead that keeps travelling round the cognitive loop */
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orbit {
+  transform-origin: 220px 220px;
+  animation: orbit 11s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit {
+    animation: none;
+  }
+}
+
+/* over footage: shades the side the words are on and the edges the header and page meet */
+.footage-veil {
+  background-image:
+    linear-gradient(to right, rgb(var(--rgb-ink) / 0.86), rgb(var(--rgb-ink) / 0.42) 46%, rgb(var(--rgb-ink) / 0) 72%),
+    linear-gradient(to top, rgb(var(--rgb-ink)) 1%, rgb(var(--rgb-ink) / 0) 40%),
+    linear-gradient(to bottom, rgb(var(--rgb-ink) / 0.78), rgb(var(--rgb-ink) / 0) 24%);
+}
+[data-theme="dark"] .footage-veil {
+  background-color: rgb(var(--rgb-ink) / 0.26);
+}
+@media (max-width: 767px) {
+  .footage-veil {
+    background-image:
+      linear-gradient(to top, rgb(var(--rgb-ink)) 6%, rgb(var(--rgb-ink) / 0.66) 44%, rgb(var(--rgb-ink) / 0) 70%),
+      linear-gradient(to bottom, rgb(var(--rgb-ink) / 0.7), rgb(var(--rgb-ink) / 0) 20%);
+  }
+}
+
+/* the footer signature: the logo artwork as a mask, filled with the theme's colours */
+.brand-mask {
+  -webkit-mask: url("/brand/full.png") center / 100% 100% no-repeat;
+  mask: url("/brand/full.png") center / 100% 100% no-repeat;
+}
+@keyframes brand-sheen {
+  0%,
+  55% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -30% 0;
+  }
+}
+.brand-sheen {
+  background-image: linear-gradient(100deg, transparent 40%, rgb(var(--rgb-accent) / 0.9) 50%, transparent 60%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 130% 0;
+  animation: brand-sheen 7s cubic-bezier(0.45, 0, 0.2, 1) 2.6s infinite;
+}
+.group:hover .brand-sheen {
+  animation-duration: 3.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-sheen {
+    animation: none;
+  }
+}

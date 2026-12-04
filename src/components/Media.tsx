@@ -1,50 +1,45 @@
 import { useState } from "react";
-import { useReducedMotion } from "motion/react";
 import type { MediaSlot } from "../content/media";
+import { LoopVideo } from "./LoopVideo";
 import { PlaceholderScene } from "./PlaceholderScene";
-
-type Slot = Omit<MediaSlot, "video"> & { video?: MediaSlot["video"] };
+import { useTheme } from "../lib/theme";
 
 /**
  * Renders (in order): looping muted video → image → generated placeholder scene.
- * Falls back automatically if a file fails to load.
+ * A video keeps showing its poster if it cannot play; a failed image falls back to the scene.
  */
 export function Media({
   slot,
   eager = false,
   className = "",
 }: {
-  slot: Slot;
+  slot: MediaSlot;
   eager?: boolean;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
-  const [videoFailed, setVideoFailed] = useState(false);
+  const dark = useTheme() === "dark";
   const [imageFailed, setImageFailed] = useState(false);
 
-  const hasVideo = !!(slot.video?.mp4 || slot.video?.webm) && !videoFailed;
-  const hasImage = !!slot.image && !imageFailed;
+  const hasVideo = !!(slot.video?.mp4 || slot.video?.webm);
+  const image = (dark && slot.imageDark) || slot.image;
+  const hasImage = !!image && !imageFailed;
 
   return (
-    <div className={`relative h-full w-full overflow-hidden bg-ink ${className}`} role="img" aria-label={slot.alt}>
+    <div
+      className={`relative h-full w-full overflow-hidden bg-ink ${className}`}
+      // a video names itself, so its pause button stays reachable
+      {...(hasVideo ? {} : { role: "img", "aria-label": slot.alt })}
+    >
       {hasVideo ? (
-        <video
-          className="absolute inset-0 h-full w-full object-cover"
-          autoPlay={!reduce}
-          muted
-          loop
-          playsInline
-          preload={eager ? "auto" : "metadata"}
-          poster={slot.image ?? undefined}
-          onError={() => setVideoFailed(true)}
-          aria-hidden="true"
-        >
-          {slot.video?.webm && <source src={slot.video.webm} type="video/webm" />}
-          {slot.video?.mp4 && <source src={slot.video.mp4} type="video/mp4" onError={() => setVideoFailed(true)} />}
-        </video>
+        <LoopVideo
+          label={slot.alt}
+          src={(slot.video!.mp4 ?? slot.video!.webm)!}
+          poster={image ?? undefined}
+          control="right-4 top-24 md:right-6"
+        />
       ) : hasImage ? (
         <img
-          src={slot.image!}
+          src={image!}
           alt=""
           loading={eager ? "eager" : "lazy"}
           decoding="async"

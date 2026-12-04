@@ -8,15 +8,23 @@ import { preview } from "vite";
 const server = await preview({ preview: { host: "127.0.0.1", port: 4173 } });
 const base = server.resolvedUrls.local[0].replace(/\/$/, "");
 
-const only = process.argv[2]; // optional: routes | theme | layout
+const SUITES = ["pages", "hero", "interactions", "theme", "layout"];
+const only = process.argv[2]; // optional: one of SUITES
 let failed = false;
-for (const name of ["routes", "theme", "layout"]) {
+for (const name of SUITES) {
   if (only && only !== name) continue;
   console.log(`\n=== ${name} ===`);
   const code = await new Promise((res) =>
-    spawn("node", [`e2e/${name}.mjs`], { stdio: "inherit", env: { ...process.env, E2E_BASE_URL: base } }).on("exit", res),
+    spawn("node", [`e2e/suites/${name}.mjs`], { stdio: "inherit", env: { ...process.env, E2E_BASE_URL: base } }).on(
+      "exit",
+      res,
+    ),
   );
   if (code !== 0) failed = true;
+}
+if (only && !SUITES.includes(only)) {
+  console.error(`unknown suite "${only}"; choose one of ${SUITES.join(", ")}`);
+  failed = true;
 }
 server.httpServer.close();
 process.exit(failed ? 1 : 0);

@@ -1,11 +1,15 @@
-import { PageHero, SectionHead } from "../components/PageHero";
+import { PageHero } from "../components/PageHero";
+import { SectionHead } from "../components/SectionHead";
 import { Reveal } from "../components/Reveal";
-import { SceneCard } from "../components/SceneCard";
+import { SystemCard } from "../components/SystemCard";
+import { HoloCanvas } from "../components/HoloCanvas";
+import { StoryCanvas } from "../components/StoryCanvas";
+import { bodyScenes, coreScene } from "../scenes/holo";
+import { decoupleStory } from "../scenes/stories/decouple";
 import { ButtonLink } from "../components/Button";
 import { Cognition } from "../sections/Cognition";
 import { CtaBand } from "../sections/CtaBand";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { media } from "../content/media";
 import { platforms, product, technology } from "../content/site";
 
 export function Arismono() {
@@ -19,7 +23,8 @@ export function Arismono() {
         eyebrow="ARISMONO"
         crumbs={[{ label: "Technology", to: "/technology" }, { label: "ARISMONO" }]}
         lines={["A mind for", "the machine."]}
-        slot={media.technology.hero}
+        visual={<HoloCanvas scene={coreScene} hint />}
+        size="lg"
         lead={`${product.name} is a software-first cognitive core that installs onto existing hardware and runs on the platform itself.`}
       >
         <ButtonLink to="#systems" variant="outline">
@@ -43,6 +48,9 @@ export function Arismono() {
               <p className="lead">{product.body}</p>
             </Reveal>
           </div>
+          <Reveal className="mt-6 border border-line md:col-span-12 md:mt-10">
+            <StoryCanvas story={decoupleStory} />
+          </Reveal>
         </div>
       </section>
 
@@ -54,9 +62,14 @@ export function Arismono() {
           <ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {platforms.map((p, i) => (
               <Reveal as="li" key={p.code} delay={i * 0.07} className="bg-ink">
-                <div className="spotlight flex h-full min-h-[11rem] flex-col justify-between gap-8 p-6 md:p-8">
-                  <span className="text-[2rem] font-medium tracking-tight md:text-[2.4rem]">{p.code}</span>
-                  <span className="text-[0.97rem] text-fog">{p.title}</span>
+                <div className="spotlight flex h-full flex-col">
+                  <div className="relative aspect-[4/3]">
+                    <HoloCanvas scene={bodyScenes[p.code]} />
+                  </div>
+                  <div className="flex flex-col gap-2 border-t border-line p-6">
+                    <span className="text-[2rem] font-medium tracking-tight">{p.code}</span>
+                    <span className="text-[0.97rem] text-fog">{p.title}</span>
+                  </div>
                 </div>
               </Reveal>
             ))}
@@ -64,21 +77,17 @@ export function Arismono() {
         </div>
       </section>
 
-      <section id="systems" className="scroll-mt-16 border-t border-line bg-coal py-24 md:py-36" aria-labelledby="systems-h">
+      <section
+        id="systems"
+        className="scroll-mt-16 border-t border-line bg-coal py-24 md:py-36"
+        aria-labelledby="systems-h"
+      >
         <div className="shell">
           <SectionHead id="systems-h" eyebrow="Systems" lines={["Four portable", "systems."]} />
-          <ul className="grid gap-x-6 gap-y-16 md:grid-cols-2">
+          <ul className="grid gap-6 md:grid-cols-2">
             {technology.map((t, i) => (
               <Reveal as="li" key={t.id} delay={(i % 2) * 0.1}>
-                <SceneCard
-                  to={`/technology/${t.id}`}
-                  index={t.index}
-                  title={t.title}
-                  body={t.body}
-                  slot={media.technology[t.media]}
-                  tag={t.kicker}
-                  aspect="aspect-[16/10]"
-                />
+                <SystemCard system={t} />
               </Reveal>
             ))}
           </ul>
