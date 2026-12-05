@@ -280,9 +280,9 @@ export const team: readonly Person[] = [
 
 export const backers = [
   { name: "IIMA Ventures" },
-  { name: "IIM Lucknow (EIC)" },
+  { name: "RVCF" },
   { name: "SIDBI" },
-  { name: "IIT Indore (DRISHTI CPS)" },
+  { name: "ACICVGU-GAURAV" },
 ] as const;
 
 /* ------------------------------------------------------------------ */
