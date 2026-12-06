@@ -78,7 +78,7 @@ const browser = await chromium.launch();
   const chevron = nav.getByRole("button", { name: /Technology pages/ });
   await nav.getByRole("link", { name: "Technology", exact: true }).hover();
   await page.waitForTimeout(600);
-  check("hovering Technology opens the menu: ARISMONO + 4 systems", (await menu.locator("ul a").count()) === 5);
+  check("hovering Technology opens the menu: ARISMONO + 3 systems", (await menu.locator("ul a").count()) === 4);
   await shot(page, { path: `${OUT}/desktop-megamenu.png` });
   await chevron.click();
   await page.waitForTimeout(400);
@@ -103,8 +103,8 @@ const browser = await chromium.launch();
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
   const tall = await page.evaluate(() => document.querySelector("main").getBoundingClientRect().height / innerHeight);
   check(
-    "Technology home is short (a header and the four cards) and links ARISMONO + 4 systems",
-    cards.length === 5 && cards[0] === "/technology/arismono" && tall < 2.25,
+    "Technology home is short (a header and the three cards) and links ARISMONO + 3 systems",
+    cards.length === 4 && cards[0] === "/technology/arismono" && tall < 2.25,
     `${cards.length} links, ${tall.toFixed(2)} screens`,
   );
   await shot(page, { path: `${OUT}/desktop-technology-home.png`, fullPage: true });
@@ -118,11 +118,11 @@ const browser = await chromium.launch();
   await chevron.hover();
   await page.waitForTimeout(500);
   check("leaving and returning reopens the menu on hover", (await menu.count()) === 1);
-  await menu.getByRole("link", { name: /Tactical Rover/ }).click();
+  await menu.getByRole("link", { name: /Ground Autonomy/ }).click();
   await page.waitForTimeout(1600);
   check(
     "mega menu link navigates and closes",
-    new URL(page.url()).pathname === "/technology/tactical-rover" && (await menu.count()) === 0,
+    new URL(page.url()).pathname === "/technology/ground-autonomy" && (await menu.count()) === 0,
   );
   check(
     "breadcrumb present on detail",
@@ -131,32 +131,16 @@ const browser = await chromium.launch();
   await page.getByRole("link", { name: /Next system/ }).scrollIntoViewIfNeeded();
   await page.getByRole("link", { name: /Next system/ }).click();
   await page.waitForTimeout(1400);
-  check("next system -> nano swarm", new URL(page.url()).pathname === "/technology/nano-swarm");
+  check("next system -> swarm", new URL(page.url()).pathname === "/technology/swarm");
   check("last system has no 'Next' link", (await page.getByRole("link", { name: /Next system/ }).count()) === 0);
 
-  // ARISMONO loop
+  // ARISMONO
   await page.goto(BASE + "/technology/arismono", { waitUntil: "networkidle" });
   await page.waitForTimeout(1200);
-  const loop = page.locator("section[aria-labelledby=arismono]");
-  const rows = loop.locator("ol button");
-  check("ARISMONO lists six layers", (await rows.count()) === 6);
-  await rows.nth(3).scrollIntoViewIfNeeded();
-  await rows.nth(3).hover();
-  await page.waitForTimeout(900);
-  check(
-    "hovering a layer selects it",
-    (await rows.nth(3).getAttribute("aria-expanded")) === "true" &&
-      (await loop.locator("[data-active]").getAttribute("data-active")) === "3",
-  );
-  await page.waitForTimeout(3500);
-  check(
-    "selection stays put once the visitor takes over",
-    (await loop.locator("[data-active]").getAttribute("data-active")) === "3",
-  );
   await shot(page, { path: `${OUT}/desktop-arismono.png` });
 
   // every technology header is a live 3D drawing that can be turned by dragging
-  for (const path of ["arismono", "autonomous-mind", "portable-interceptor", "tactical-rover", "nano-swarm"]) {
+  for (const path of ["arismono", "strike-intercept", "ground-autonomy", "swarm"]) {
     await page.goto(`${BASE}/technology/${path}`, { waitUntil: "networkidle" });
     await page.waitForTimeout(900);
     const stage = page.locator(".holo-stage").first();
@@ -186,42 +170,42 @@ const browser = await chromium.launch();
     check(`${path}: header plays its footage`, src === `/media/field/${clip}.mp4`, src ?? "");
   }
 
-  // home page: software first, then what is built on it
+  // home page: the claim, the proof, three missions, the footage, then what is next
   await page.goto(BASE + "/?hero=still", { waitUntil: "networkidle" });
   await page.waitForTimeout(1000);
   const order = await page.evaluate(() => [...document.querySelectorAll("main > section h2[id]")].map((h) => h.id));
   check(
-    "home sections run core, systems, platform, problem, footage, applications, backers",
-    order.join(",") === "arismono,systems-h,platform,problem,field,beyond,backers",
+    "home sections run missions, footage, field log, why on-board, where we are, backers",
+    order.join(",") === "missions-h,field,log,problem,where,backers",
     order.join(","),
   );
-  const systems = page.locator('#systems a[href^="/technology/"]');
+  const systems = page.locator('#missions a[href^="/technology/"]');
   const systemHrefs = await systems.evaluateAll((a) => a.map((x) => x.getAttribute("href")));
   check(
-    "one core and four systems built on it",
-    systemHrefs.length === 5 && systemHrefs[0] === "/technology/arismono",
+    "three missions, each linking to its page",
+    systemHrefs.join(",") === "/technology/strike-intercept,/technology/ground-autonomy,/technology/swarm",
     systemHrefs.join(","),
   );
-  await page.locator("#systems").scrollIntoViewIfNeeded();
+  await page.locator("#missions").scrollIntoViewIfNeeded();
   for (const link of await systems.all()) await link.scrollIntoViewIfNeeded();
   await page.waitForTimeout(900);
   const previews = () =>
     page
-      .locator("#systems canvas")
+      .locator("#missions canvas")
       .evaluateAll((all) => all.map((c) => `${c.toDataURL().length}:${c.toDataURL().slice(-60)}`));
   const lightPreviews = await previews();
   check(
-    "each system card draws a live preview",
-    lightPreviews.length === 4 && lightPreviews.every((p) => Number(p.split(":")[0]) > 5000),
+    "the mission without footage draws its live drawing",
+    lightPreviews.length === 1 && lightPreviews.every((p) => Number(p.split(":")[0]) > 5000),
     lightPreviews.map((p) => p.split(":")[0]).join(","),
   );
   const bands = await page.evaluate(() => {
     const shade = (el) => getComputedStyle(el).backgroundColor;
     const section = (id) => document.getElementById(id).closest("section");
     return [
-      shade(section("arismono")),
+      shade(section("missions-h")),
       shade(section("field").querySelector("[data-theme=dark]")),
-      shade(section("platform")),
+      shade(section("problem")),
     ];
   });
   const isDark = (color) =>
@@ -236,10 +220,11 @@ const browser = await chromium.launch();
   );
   const homeText = await page.locator("main").innerText();
   check(
-    "home carries the call's wording",
-    /many autonomous\s+systems\./i.test(homeText) &&
-      /our own core ip/i.test(homeText) &&
-      !/many aircraft/i.test(homeText),
+    "home carries the team's wording and none of the retired claims",
+    /camera-guided\. jam-proof\. already flying/i.test(homeText) &&
+      /five systems tested/i.test(homeText) &&
+      /in development/i.test(homeText) &&
+      !/self-heal|palm-sized|shoulder-mounted|retrain/i.test(homeText),
   );
   await shot(page, { path: `${OUT}/desktop-home.png`, fullPage: true });
 
@@ -417,11 +402,11 @@ for (const [vp, w, h] of [
   await page.getByRole("button", { name: "Show Technology pages" }).tap();
   await page.waitForTimeout(700);
   await shot(page, { path: `${OUT}/${vp}-menu.png` });
-  await menu.getByRole("link", { name: /Portable Interceptor/ }).tap();
+  await menu.getByRole("link", { name: /Strike & Intercept/ }).tap();
   await page.waitForTimeout(1500);
   check(
     `${vp}: menu child link navigates and closes`,
-    new URL(page.url()).pathname === "/technology/portable-interceptor" && (await menu.count()) === 0,
+    new URL(page.url()).pathname === "/technology/strike-intercept" && (await menu.count()) === 0,
   );
   await page.getByRole("button", { name: "Open menu" }).tap();
   await page.waitForTimeout(900);
@@ -440,8 +425,14 @@ for (const [vp, w, h] of [
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
   check(
-    "reduced motion: marquee stopped",
-    (await page.evaluate(() => getComputedStyle(document.querySelector(".marquee-track")).animationName)) === "none",
+    "reduced motion: no CSS animation running on the home page",
+    (await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSAnimation && a.playState === "running")
+        .map((a) => a.animationName)
+        .join(","),
+    )) === "",
   );
   await ctx.close();
 }

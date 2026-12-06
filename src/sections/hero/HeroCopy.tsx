@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { MaskLines } from "../../components/Reveal";
 import { ButtonLink } from "../../components/Button";
-import { heroStory, platforms } from "../../content/site";
+import { heroStory } from "../../content/site";
 
 /** Position in the stagger order; see `.chapter .rise` in hero.css. */
 const rise = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -32,20 +32,11 @@ export function HeroCopy({ i, onMount = false }: { i: number; onMount?: boolean 
       </p>
       {i === 0 && (
         <div className="rise mt-8 flex flex-wrap gap-3" style={rise(4)}>
-          <ButtonLink to="/technology/arismono">Explore ARISMONO</ButtonLink>
-          <ButtonLink to="/about" variant="outline">
-            About us
+          <ButtonLink to="#tests">See the tests</ButtonLink>
+          <ButtonLink to="/contact" variant="outline">
+            Talk to us
           </ButtonLink>
         </div>
-      )}
-      {i === 2 && (
-        <ul className="mt-8 flex flex-wrap gap-2" aria-label="Supported platforms">
-          {platforms.map((p, n) => (
-            <li key={p.code} className="rise eyebrow border border-line px-3 py-2 !text-bone" style={rise(4 + n)}>
-              {p.code}
-            </li>
-          ))}
-        </ul>
       )}
     </div>
   );

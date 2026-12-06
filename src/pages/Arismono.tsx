@@ -7,7 +7,7 @@ import { StoryCanvas } from "../components/StoryCanvas";
 import { bodyScenes, coreScene } from "../scenes/holo";
 import { decoupleStory } from "../scenes/stories/decouple";
 import { ButtonLink } from "../components/Button";
-import { Cognition } from "../sections/Cognition";
+import { Roadmap } from "../sections/Roadmap";
 import { CtaBand } from "../sections/CtaBand";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { platforms, product, technology } from "../content/site";
@@ -15,7 +15,7 @@ import { platforms, product, technology } from "../content/site";
 export function Arismono() {
   usePageMeta(
     "ARISMONO — Technology — Kapxha Dynamics",
-    "ARISMONO, a hardware-agnostic cognitive layer for autonomous systems, and four portable systems built on it.",
+    "ARISMONO, the shared software core Kapxha Dynamics is bringing its five tested systems onto.",
   );
   return (
     <>
@@ -28,7 +28,7 @@ export function Arismono() {
         lead={`${product.name} is a software-first cognitive core that installs onto existing hardware and runs on the platform itself.`}
       >
         <ButtonLink to="#systems" variant="outline">
-          See the four systems
+          See the three missions
         </ButtonLink>
       </PageHero>
 
@@ -54,7 +54,7 @@ export function Arismono() {
         </div>
       </section>
 
-      <Cognition link={false} />
+      <Roadmap />
 
       <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="platforms">
         <div className="shell">
@@ -83,10 +83,10 @@ export function Arismono() {
         aria-labelledby="systems-h"
       >
         <div className="shell">
-          <SectionHead id="systems-h" eyebrow="Systems" lines={["Four portable", "systems."]} />
-          <ul className="grid gap-6 md:grid-cols-2">
+          <SectionHead id="systems-h" eyebrow="Systems" lines={["Three", "missions."]} />
+          <ul className="grid gap-6 md:grid-cols-3">
             {technology.map((t, i) => (
-              <Reveal as="li" key={t.id} delay={(i % 2) * 0.1}>
+              <Reveal as="li" key={t.id} delay={i * 0.08}>
                 <SystemCard system={t} />
               </Reveal>
             ))}

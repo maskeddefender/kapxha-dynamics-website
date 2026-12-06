@@ -1,4 +1,4 @@
-/** Portable Interceptor: one soldier, a dual-silo launcher, and a watched dome of sky. */
+/** Strike & Intercept: a ground launcher watching a dome of sky, locking on and intercepting. */
 import { box, circle, delta, draw, humanoid, place, polarGround, type Wire } from "./models";
 import { add, bend, hash, lerp, span, TAU, type HoloScene, type Space, type Vec } from "./space";
 
@@ -92,13 +92,12 @@ function soldier(space: Space, aim: Vec) {
       0.7,
     );
   space.line(shoulder, tablet, "accent", 0.35);
-  space.label(tablet, "POCKET GCS", "bone", 0.8, 12, 20, "left");
-  space.label([0, FLOOR, 0], "DUAL-TUBE SILO", "bone", 0.85, 0, 18);
+  space.label([0, FLOOR, 0], "GROUND LAUNCH", "bone", 0.85, 0, 18);
   return place([0.55, 0, 0], launcher);
 }
 
 export const interceptorScene: HoloScene = {
-  alt: "A soldier with a shoulder-mounted dual-silo launcher watches a dome of sky, locks on to aerial threats and intercepts them one at a time.",
+  alt: "A ground launcher watches a dome of sky, locks on to aerial targets with its camera and intercepts them one at a time.",
   extent: [2.12, 1.55],
   pitch: 0.3,
   rise: 0.28,

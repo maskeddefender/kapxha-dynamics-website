@@ -5,19 +5,19 @@ import { SystemGrid } from "../components/SystemGrid";
 import { ButtonLink } from "../components/Button";
 import { usePageMeta } from "../hooks/usePageMeta";
 
-/** Short front door for Technology: the core, the four systems, nothing else. */
+/** Short front door for Technology: the core, the three missions, nothing else. */
 export function TechnologyHome() {
   usePageMeta(
     "Technology — Kapxha Dynamics",
-    "ARISMONO, the cognitive core for autonomous systems, and four portable systems built on it.",
+    "Camera-guided strike and intercept, ground autonomy and swarm: five systems tested, now moving onto one core, ARISMONO.",
   );
   return (
     <>
       <PageHero
         eyebrow="Technology"
-        lines={["One core.", "Four systems."]}
+        lines={["Three missions.", "One approach."]}
         slot={media.technologyHome.hero}
-        lead="A software-first core, and the portable systems that put it to work."
+        lead="Five systems tested, grouped by mission. One team, one approach."
         size="lg"
       />
 

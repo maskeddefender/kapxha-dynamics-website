@@ -1,4 +1,4 @@
-/** Tactical Rover: the ground turns into a 3D point cloud as the rover works its way round it. */
+/** Ground Autonomy: the ground is scanned into 3D as the buggy works its way round the obstacles. */
 import { box, circle, draw, rover } from "./models";
 import { add, clamp, distance, hash, TAU, type HoloScene, type Space, type Vec } from "./space";
 
@@ -82,7 +82,7 @@ function surroundings(space: Space, u: number, lap: number, here: Vec) {
 }
 
 export const roverScene: HoloScene = {
-  alt: "A ground rover drives a loop around obstacles, scanning them into a live 3D point-cloud map with no radio link.",
+  alt: "A small autonomous buggy drives a loop around obstacles, scanning the ground into a live 3D map as it goes.",
   extent: [2.02, 1.3],
   pitch: 0.62,
   stillAt: 12,
@@ -126,12 +126,12 @@ export const roverScene: HoloScene = {
       const k = (t * 0.6 + r / 3) % 1;
       space.path(circle([here[0], FLOOR, here[2]], k * REACH, "y", 48), "accent", 0.5 * (1 - k));
     }
-    space.label(eye, "NEAR-IR DEPTH", "accent", 1, 0, -22);
+    space.label(eye, "ONBOARD SENSING", "accent", 1, 0, -22);
 
     const mapped = Math.round(
       (CLOUD.filter((p) => p.seen <= u || (lap > 0 && p.seen < Infinity)).length / CLOUD.length) * 100,
     );
-    space.label([-1.45, 0.34, -0.8], `3D POINT CLOUD · ${mapped}% MAPPED`, "bone", 0.85, 0, 0, "left");
-    space.label([1.45, 0.34, -0.8], "RF SILENT", "danger", 0.9, 0, 0, "right");
+    space.label([-1.45, 0.34, -0.8], `TERRAIN SCAN · ${mapped}%`, "bone", 0.85, 0, 0, "left");
+    space.label([1.45, 0.34, -0.8], "ONBOARD ONLY", "danger", 0.9, 0, 0, "right");
   },
 };

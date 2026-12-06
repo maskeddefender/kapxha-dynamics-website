@@ -31,7 +31,7 @@ Warm white is the default, as discussed with the team. The light accent is deepe
 
 ## Information architecture
 
-Home, Technology (short overview → ARISMONO and four systems), About Us, Join Us, Contact. Research, Solutions and Newsroom were removed; they remain in Git history (commit `1e106d3`).
+Home, Technology (short overview → ARISMONO and three missions), About Us, Join Us, Contact. Research, Solutions and Newsroom were removed; they remain in Git history (commit `1e106d3`).
 
 ## Graphics
 

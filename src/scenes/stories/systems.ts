@@ -7,12 +7,6 @@ import { drawingStory, type Focus } from "./drawing";
 import type { Story } from "./kit";
 
 const FOCUS: Record<SystemMedia, readonly Focus[]> = {
-  mind: [
-    [0.29, 0.27, 0.1],
-    [0.18, 0.2, 0.07],
-    [0.48, 0.55, 0.09],
-    [0.75, 0.86, 0.08],
-  ],
   interceptor: [
     [0.37, 0.45, 0.14],
     [0.6, 0.3, 0.08],
