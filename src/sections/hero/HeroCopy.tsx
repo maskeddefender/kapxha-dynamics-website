@@ -11,12 +11,12 @@ export function HeroCopy({ i, onMount = false }: { i: number; onMount?: boolean 
   const s = heroStory[i];
   const Heading = i === 0 ? "h1" : "h2";
   return (
-    <div className="hero-copy max-w-[46rem]">
+    <div className="hero-copy max-w-[48rem]">
       <p className="rise eyebrow eyebrow-accent mb-6 !text-bone/80 md:mb-8" style={rise(0)}>
         {s.eyebrow}
       </p>
       {/* the first headline masks in on load, so the heading itself carries its exit */}
-      <Heading className={i === 0 ? "rise display-xl" : "display-hero"} style={i === 0 ? rise(1) : undefined}>
+      <Heading className={i === 0 ? "rise display-hero" : "display-hero"} style={i === 0 ? rise(1) : undefined}>
         {onMount ? (
           <MaskLines lines={[...s.lines]} onMount delay={0.25} />
         ) : (
