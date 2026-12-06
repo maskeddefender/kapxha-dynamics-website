@@ -227,7 +227,7 @@ export const team: readonly Person[] = [
   {
     name: "Gaurav Gupta",
     role: "Chief Business Architect (CXO)",
-    focus: "Shri Ram College of Commerce alumnus; venture-scaling architect.",
+    focus: "University of Delhi alumnus; venture-scaling architect.",
   },
   {
     name: "Aashima Mathur",
