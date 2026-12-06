@@ -35,6 +35,21 @@
       "permanent": false
     },
     {
+      "source": "/technology/:old(autonomous-mind|portable-interceptor)",
+      "destination": "/technology/strike-intercept",
+      "permanent": true
+    },
+    {
+      "source": "/technology/tactical-rover",
+      "destination": "/technology/ground-autonomy",
+      "permanent": true
+    },
+    {
+      "source": "/technology/nano-swarm",
+      "destination": "/technology/swarm",
+      "permanent": true
+    },
+    {
       "source": "/technology/:old(uas|flight|control|software|engineering)",
       "destination": "/technology",
       "permanent": false

@@ -1,4 +1,4 @@
-/** ARISMONO: a core inside a neural shell, its six layers as rings, linked to four kinds of body. */
+/** ARISMONO: a core inside a neural shell, its five layers as rings, linked to four kinds of body. */
 import { cognitiveLayers, platforms } from "../../content/site";
 import { circle, delta, draw, humanoid, place, polarGround, rover, vessel } from "./models";
 import { add, distance, hash, lerp, scale, TAU, type HoloScene, type Space, type Vec } from "./space";
@@ -116,7 +116,7 @@ function bodies(space: Space, t: number) {
 }
 
 export const coreScene: HoloScene = {
-  alt: "ARISMONO as a rotating core: a neural shell, six cognitive layers as rings, and data flowing to aerial, ground, surface and robotic platforms.",
+  alt: "ARISMONO as a rotating core: a neural shell, five cognitive layers as rings, and data flowing to aerial, ground, surface and robotic platforms.",
   extent: [2.15, 1.62],
   pitch: 0.34,
   rise: 0.34,

@@ -12,7 +12,7 @@ const Arrow = () => (
   </span>
 );
 
-/** One core, and the four systems built on it. */
+/** The shared core, and the three missions that are moving onto it. */
 export function SystemGrid() {
   return (
     <div>
@@ -22,7 +22,7 @@ export function SystemGrid() {
           className="spotlight group grid gap-6 border border-line bg-coal p-6 md:p-9 lg:grid-cols-12 lg:items-center"
         >
           <span className="lg:col-span-4">
-            <span className="eyebrow block !text-accent">The core software</span>
+            <span className="eyebrow block !text-accent">The shared core · in development</span>
             <span className="mt-3 block text-[2.2rem] font-medium leading-none tracking-tight md:text-[3rem]">
               {product.name}
             </span>
@@ -41,13 +41,13 @@ export function SystemGrid() {
       </Reveal>
 
       {/* the lines that join the core to each system */}
-      <div aria-hidden="true" className="hidden h-12 grid-cols-4 gap-6 lg:grid">
+      <div aria-hidden="true" className="hidden h-12 grid-cols-3 gap-6 lg:grid">
         {technology.map((t) => (
           <span key={t.id} className="mx-auto h-full w-px bg-accent/60" />
         ))}
       </div>
 
-      <ul className="grid gap-6 max-lg:mt-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-6 max-lg:mt-6 md:grid-cols-3">
         {technology.map((t, i) => (
           <Reveal as="li" key={t.id} delay={i * 0.07}>
             <SystemCard system={t} dense />

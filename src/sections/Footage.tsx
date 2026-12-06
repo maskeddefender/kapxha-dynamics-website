@@ -7,7 +7,7 @@ import { media } from "../content/media";
 export function Footage() {
   const { lead, clips, processing } = media.field;
   return (
-    <section className="border-t border-line bg-ink text-bone" aria-labelledby="field">
+    <section id="tests" className="border-t border-line bg-ink text-bone" aria-labelledby="field">
       {/* the formation flight fills the band behind its headline, framed as a camera feed */}
       <div data-theme="dark" className="relative isolate flex min-h-[90svh] items-end overflow-hidden bg-ink text-bone">
         <LoopVideo
@@ -21,7 +21,7 @@ export function Footage() {
         <FeedOverlay feed={lead.feed} large />
         <div className="shell w-full pb-16 pt-40 md:pb-24">
           <Reveal>
-            <p className="eyebrow eyebrow-accent mb-6 !text-bone">From simulation to field</p>
+            <p className="eyebrow eyebrow-accent mb-6 !text-bone">Real footage</p>
           </Reveal>
           <h2 id="field" className="display-lg">
             <MaskLines lines={["Built in code.", "Proven outside."]} />

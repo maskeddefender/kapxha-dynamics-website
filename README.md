@@ -4,15 +4,15 @@ Website for **Kapxha Dynamics Private Limited** (Jaipur, India), the company beh
 
 ## Pages
 
-| Route                  | Purpose                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `/`                    | Scroll story, the ARISMONO core, four systems, platform vision, two animated explainers, field footage, uses |
-| `/technology`          | Short overview: ARISMONO and the four systems                                                                |
-| `/technology/arismono` | The cognitive core: approach, six layers, platforms, systems                                                 |
-| `/technology/:id`      | `autonomous-mind`, `portable-interceptor`, `tactical-rover`, `nano-swarm`                                    |
-| `/about`               | Company facts, principles, team (names and roles), backing and partnerships                                  |
-| `/join-us`             | Apply by area of work (pre-filled email), hiring steps, FAQ; openings when listed                            |
-| `/contact`             | Enquiry form (opens the visitor's email app), direct details, FAQ                                            |
+| Route                  | Purpose                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `/`                    | Scroll story, proof strip, three missions, field footage and log, two animated explainers, roadmap |
+| `/technology`          | Short overview: ARISMONO and the three missions                                                    |
+| `/technology/arismono` | The shared core: approach, platforms, missions, roadmap                                            |
+| `/technology/:id`      | `strike-intercept`, `ground-autonomy`, `swarm`                                                     |
+| `/about`               | Company facts, principles, team (names and roles), backing and partnerships                        |
+| `/join-us`             | Apply by area of work (pre-filled email), hiring steps, FAQ; openings when listed                  |
+| `/contact`             | Enquiry form (opens the visitor's email app), direct details, FAQ                                  |
 
 Old addresses (`/company`, `/research`, `/solutions`, `/newsroom`) redirect to the closest current page.
 

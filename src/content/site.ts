@@ -2,8 +2,9 @@
  * SITE CONTENT
  * ------------------------------------------------------------------
  * All company copy lives here (and in pages.ts). It is taken from the
- * company's web deck. Numeric market and performance claims are left
- * out on purpose until the company confirms them for publication.
+ * company's web deck and its team's website brief. Numeric market and
+ * performance claims are left out on purpose until the company confirms
+ * them: fill `proof`, each system's `figures` and `fieldLog` dates then.
  */
 
 export const site = {
@@ -13,7 +14,7 @@ export const site = {
   tagline: "A mind for the machine.",
   strapline: "The cognitive core for autonomous systems.",
   description:
-    "Kapxha Dynamics builds ARISMONO, a hardware-agnostic cognitive layer that gives defence robotics on-board autonomy. Based in Jaipur, India.",
+    "Kapxha Dynamics builds onboard autonomy for defence drones and ground robots: camera-guided, jam-proof and already flying. Based in Jaipur, India.",
   url: "https://kapxha-dynamics.vercel.app", // update when the final domain is live
   contact: {
     email: "business@kapxhadynamics.com",
@@ -28,65 +29,52 @@ export const site = {
 
 export const heroStory = [
   {
-    eyebrow: "Physical intelligence for defence robotics",
-    lines: ["A mind for", "the machine."],
-    body: "The cognitive core for autonomous systems: a hardware-agnostic software brain that runs on the platform itself.",
+    eyebrow: "Camera-guided. Jam-proof. Already flying.",
+    lines: ["Autonomy for", "defence drones", "and ground robots."],
+    body: "We build onboard software that lets drones find and hit targets, and robots move on their own, using only cameras and motion sensors.",
   },
   {
-    eyebrow: "Nano swarm",
-    lines: ["Many autonomous", "systems.", "One mind."],
-    body: "Graph-based multi-agent consensus coordinates roles across a decentralised, self-healing mesh.",
+    eyebrow: "Swarm",
+    lines: ["Many drones.", "One mission."],
+    body: "Several drones fly together on a single mission, with no central controller.",
   },
   {
-    eyebrow: "Platform agnostic",
-    lines: ["One core.", "Any body."],
-    body: "ARISMONO is designed to install on existing commercial or military-grade hardware, turning passive platforms into reasoning agents.",
+    eyebrow: "Five systems tested",
+    lines: ["One team.", "One approach."],
+    body: "Each system was built and flown on its own. We are now bringing them onto a single shared software core, ARISMONO.",
   },
 ] as const;
 
 /* ------------------------------------------------------------------ */
-/* One platform                                                        */
+/* Evidence                                                            */
 /* ------------------------------------------------------------------ */
 
-export const platformStory = {
-  eyebrow: "From remote control to cognitive awareness",
-  lines: ["One platform.", "Many possibilities."],
-  body: "We build the software that gives a machine its mind: perception, decision and coordination in one autonomy stack, developed to move across aerial, ground, surface and robotic platforms.",
+/** The proof strip under the hero. Add sorties, hit rate and the like here once confirmed. */
+export const proof = [
+  { value: "5", label: "systems field-tested" },
+  { value: "3", label: "missions: strike & intercept, ground, swarm" },
+  { value: "0", label: "GPS or radar used" },
+] as const;
+
+/** Each test, as it appears in the field log. Add `date` and `clip` when they are supplied. */
+export const fieldLog: readonly { title: string; mission: string; date?: string; clip?: string }[] = [
+  { title: "Drone-to-drone strike using vision only", mission: "Strike & Intercept" },
+  { title: "Drone hits a ground target from the air", mission: "Strike & Intercept" },
+  { title: "Ground-launched interceptor hits an aerial target", mission: "Strike & Intercept" },
+  { title: "Autonomous buggy runs open terrain", mission: "Ground Autonomy" },
+  { title: "Multi-drone swarm flies a coordinated mission", mission: "Swarm" },
+];
+
+export const statement = {
+  eyebrow: "Where we are",
+  lines: ["Five systems tested.", "One team, one approach."],
+  body: "Each was built and flown on its own. We are now bringing them onto a single shared software core, ARISMONO.",
 } as const;
 
-export const highlights = [
-  {
-    title: "Our own core IP",
-    body: "ARISMONO is autonomy software we build ourselves: the part that turns a passive platform into a reasoning agent.",
-  },
-  {
-    title: "Our technology",
-    body: "Vision and inertial sensing computed on board, designed to work without GPS, radio or radar.",
-  },
-  {
-    title: "Our pace of development",
-    body: "Ideas move from simulation to a test rig to real flights, and what we learn goes into the next build.",
-  },
-] as const;
-
-/** Uses beyond defence. */
-export const applications = [
-  {
-    title: "Search and rescue",
-    body: "Cooperative search by multi-agent swarms in places with no signal.",
-  },
-  {
-    title: "Maritime tracking",
-    body: "Resilient tracking across thermal and optical cameras in noisy conditions.",
-  },
-  {
-    title: "Security robotics",
-    body: "Continuous spatial reasoning and anomaly detection across complex sites.",
-  },
-  {
-    title: "Autonomous docking",
-    body: "Precision landing without radio beacons or visual markers.",
-  },
+export const roadmap = [
+  { status: "In development", title: "ARISMONO shared core", body: "All five systems on one software stack." },
+  { status: "In testing", title: "Learned control (RL)", body: "Policies trained in simulation, flown on hardware." },
+  { status: "Next", title: "Full-size ground vehicle", body: "The buggy's autonomy, moved up to a full-size vehicle." },
 ] as const;
 
 /* ------------------------------------------------------------------ */
@@ -96,17 +84,15 @@ export const applications = [
 export const problems = [
   {
     id: "link",
-    eyebrow: "The human tether",
+    eyebrow: "Link jammed",
     title: "Cut the link, and the mission goes on.",
-    body: "A remote-controlled platform is lost when its radio link is cut or spoofed. With the decision-making on board, it keeps flying the mission.",
-    points: ["No operator in the loop for every move", "No continuous signal to jam or trace"],
+    body: "The decisions are made on board, so there is no radio link to jam or spoof.",
   },
   {
     id: "navigation",
-    eyebrow: "The contested blackout",
+    eyebrow: "GPS jammed",
     title: "Jam GPS, and it still knows where it is.",
-    body: "Systems that depend on satellite positioning drift when it is jammed. Visual and inertial odometry reads position from the ground itself.",
-    points: ["Camera and IMU instead of GPS", "Computed entirely at the edge"],
+    body: "Camera and motion sensors read position from the ground itself, not from satellites.",
   },
 ] as const;
 
@@ -129,12 +115,7 @@ export const cognitiveLayers = [
   { index: "02", title: "Interpretation", body: "Decodes visual semantics and identifies tactical hazard profiles." },
   { index: "03", title: "Decision", body: "Executes local task planning and dynamic routing in real time." },
   { index: "04", title: "Action", body: "Drives physical attitude actuators using predictive control laws." },
-  {
-    index: "05",
-    title: "Adaptation",
-    body: "Self-heals and retrains neural weights to handle loss of field of view or thrust.",
-  },
-  { index: "06", title: "Communication", body: "Coordinates multi-agent consensus through distributed swarming." },
+  { index: "05", title: "Communication", body: "Coordinates multi-agent consensus through distributed swarming." },
 ] as const;
 
 export const platforms = [
@@ -145,10 +126,10 @@ export const platforms = [
 ] as const;
 
 /* ------------------------------------------------------------------ */
-/* Technology — four portable systems                                  */
+/* Technology — three missions                                        */
 /* ------------------------------------------------------------------ */
 
-export type SystemMedia = "mind" | "interceptor" | "rover" | "swarm";
+export type SystemMedia = "interceptor" | "rover" | "swarm";
 
 export type System = {
   id: string;
@@ -157,88 +138,65 @@ export type System = {
   kicker: string;
   /** One-line card summary */
   body: string;
+  /** The headline claim, used as the page lead and the home block title */
   tagline: string;
   overview: readonly string[];
   capabilities: readonly string[];
   media: SystemMedia;
+  /** Headline numbers, shown on the home page once confirmed, e.g. { value: "40 m/s", label: "closing speed" } */
+  figures: readonly { value: string; label: string }[];
 };
 
 export const technology: readonly System[] = [
   {
-    id: "autonomous-mind",
+    id: "strike-intercept",
     index: "01",
-    title: "The Autonomous Mind",
-    kicker: "Visual autonomy module",
-    body: "A software-first visual autonomy module that identifies the offset between the intended target and the weapon hit.",
-    tagline: "Air-to-surface weapon correction without LRF, LiDAR or radar.",
+    title: "Strike & Intercept",
+    kicker: "Air · camera-guided",
+    body: "Camera-guided hits. No radar, no GPS.",
+    tagline: "Locks on with a camera. Hits without radar.",
     overview: [
-      "A software-first visual autonomy module that runs locally on NVIDIA companion boards.",
-      "It identifies the offset between the actual target and the weapon hit, including missiles, strafing and gravity bombs.",
+      "Tested drone-to-drone, drone-to-ground and ground-launched against aerial targets.",
+      "Target lock and terminal guidance come from the onboard camera alone: no radar and no GPS.",
     ],
     capabilities: [
-      "Software-first module",
-      "Runs locally on NVIDIA companion boards",
-      "Visual offset identification",
-      "No LRF, LiDAR or radar",
-    ],
-    media: "mind",
-  },
-  {
-    id: "portable-interceptor",
-    index: "02",
-    title: "Portable Interceptor",
-    kicker: "Air-defence ecosystem",
-    body: "A shoulder-mounted dual-silo launcher that lets one soldier lock on to and intercept aerial threats.",
-    tagline: "A shoulder-mounted air-defence ecosystem.",
-    overview: [
-      "A shoulder-mounted dual-silo launcher.",
-      "It enables a single frontline soldier to lock a target, launch low-cost interceptors and neutralise dynamic aerial threats.",
-    ],
-    capabilities: [
-      "Dual-tube silo launcher",
-      "Pocket GCS interface",
-      "Visual-servoing tracking",
-      "Low-cost interceptors",
+      "Camera-only target lock",
+      "Drone-to-drone strike",
+      "Drone-to-ground strike",
+      "Ground-launched interceptor",
     ],
     media: "interceptor",
+    figures: [],
   },
   {
-    id: "tactical-rover",
-    index: "03",
-    title: "Tactical Rover",
-    kicker: "Sovereign recon crawler · UGV",
-    body: "A rugged all-terrain ground vehicle that builds real-time 3D maps under complete radio silence.",
-    tagline: "Reconnaissance under complete radio silence.",
+    id: "ground-autonomy",
+    index: "02",
+    title: "Ground Autonomy",
+    kicker: "Ground · small-scale buggy",
+    body: "Drives itself, fast, off-road.",
+    tagline: "Finds its own way across open ground, at speed.",
     overview: [
-      "A rugged, all-terrain ground vehicle with advanced tubular roll-cage engineering.",
-      "It uses near-infrared depth sensors to construct real-time 3D point-cloud maps under complete RF silence.",
+      "Proven on a small-scale fast buggy that drives open terrain on its own.",
+      "Built to move up to full-size vehicles.",
     ],
-    capabilities: [
-      "All-terrain high climbs",
-      "3D point-cloud mapping",
-      "Obstacle-dodging logic",
-      "Offline target search",
-    ],
+    capabilities: ["Autonomous driving", "Open terrain, off-road", "Small-scale buggy today", "Full-size vehicle next"],
     media: "rover",
+    figures: [],
   },
   {
-    id: "nano-swarm",
-    index: "04",
-    title: "Nano Swarm Kits",
-    kicker: "Collaborative encirclement",
-    body: "Packable, palm-sized swarms that coordinate their own roles through multi-agent consensus.",
-    tagline: "Palm-sized swarms that organise themselves.",
+    id: "swarm",
+    index: "03",
+    title: "Swarm",
+    kicker: "Air · multi-drone",
+    body: "Many drones, one mission.",
+    tagline: "Several drones. One mission. No central controller.",
     overview: [
-      "Packable, palm-sized swarms executing graph-based multi-agent consensus algorithms.",
-      "They coordinate roles autonomously to clear interiors, map signal blackouts and eliminate local hazards.",
+      "Several drones flown together on a single coordinated mission.",
+      "There is no central controller: the drones share the work between themselves.",
     ],
-    capabilities: [
-      "Backpack deployable",
-      "Decentralised mesh communications",
-      "Collective task partitioning",
-      "Self-healing swarm topologies",
-    ],
+    capabilities: ["Formation flight", "One shared mission", "No central controller", "Computed on board"],
     media: "swarm",
+    figures: [],
   },
 ];
 
@@ -322,7 +280,7 @@ export const nav: readonly NavItem[] = [
   {
     label: "Technology",
     to: "/technology",
-    blurb: "ARISMONO, and four portable systems built on autonomy.",
+    blurb: "ARISMONO and the three missions built on it.",
     children: [
       { label: product.name, to: "/technology/arismono", blurb: product.headline, index: "00" },
       ...technology.map((t) => ({ label: t.title, to: `/technology/${t.id}`, blurb: t.tagline, index: t.index })),

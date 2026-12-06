@@ -18,6 +18,8 @@ export type MediaSlot = {
   scene: SceneKind;
 };
 
+export type MissionClip = { video: { mp4: string }; image: string; alt: string; feed: string; caption: string };
+
 export const media = {
   /**
    * Real flight footage in public/media/field/ (silent H.264 loops with a JPG first frame).
@@ -55,6 +57,23 @@ export const media = {
         notes: ["Low-resolution source", "4× super-resolution"],
       },
     ],
+  },
+  /** One clip per mission block on the home page. Ground Autonomy has no footage yet and shows its drawing. */
+  missions: {
+    "strike-intercept": {
+      video: { mp4: "/media/field/tracking-sky.mp4" },
+      image: "/media/field/tracking-sky.jpg",
+      alt: "Camera view of a distant drone in the sky with a tracking box around it.",
+      feed: "CH 02 · Onboard camera",
+      caption: "Camera lock-on, filmed on board.",
+    },
+    swarm: {
+      video: { mp4: "/media/field/formation.mp4" },
+      image: "/media/field/formation.jpg",
+      alt: "Five drones flying in formation against an overcast sky.",
+      feed: "CAM 01 · Ground camera",
+      caption: "Five drones in formation, filmed from the ground.",
+    },
   },
   about: {
     hero: {

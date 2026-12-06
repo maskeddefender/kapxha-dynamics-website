@@ -87,8 +87,8 @@ export function TechnologyDetail() {
 
       <section className="border-t border-line bg-ink py-24 md:py-36" aria-labelledby="others">
         <div className="shell">
-          <SectionHead id="others" eyebrow="Also in the range" lines={["Other", "systems."]} />
-          <ul className="grid gap-6 md:grid-cols-3">
+          <SectionHead id="others" eyebrow="Also built" lines={["Other", "missions."]} />
+          <ul className="grid gap-6 md:grid-cols-2">
             {others.map((s, n) => (
               <Reveal as="li" key={s.id} delay={n * 0.08}>
                 <SystemCard system={s} />

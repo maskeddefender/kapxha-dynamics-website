@@ -49,7 +49,7 @@ async function auditWidth(w) {
         const t = n.textContent.trim();
         if (!t) continue;
         const el = n.parentElement;
-        if (el.closest("[aria-hidden=true], script, style, .sr-only, .marquee-track")) continue;
+        if (el.closest("[aria-hidden=true], script, style, .sr-only")) continue;
         let hid = false;
         for (let a = el; a && a !== document.body; a = a.parentElement) {
           if (+getComputedStyle(a).opacity === 0) {

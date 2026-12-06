@@ -1,4 +1,4 @@
-/** Nano Swarm Kits: palm-sized drones deploy, surround a building, split the work and heal gaps. */
+/** Swarm: many drones leave together, surround an objective, split the work and fly as one mesh. */
 import { box, circle, polarGround } from "./models";
 import { add, distance, hash, lerp, span, TAU, type HoloScene, type Space, type Vec } from "./space";
 
@@ -43,10 +43,10 @@ const mesh: Shape = (i, t) => {
 };
 
 const SHAPES = [
-  { shape: deploy, title: "BACKPACK DEPLOY" },
+  { shape: deploy, title: "LAUNCH" },
   { shape: encircle, title: "ENCIRCLEMENT" },
   { shape: partition, title: "TASK PARTITIONING" },
-  { shape: mesh, title: "SELF-HEALING MESH" },
+  { shape: mesh, title: "COORDINATED MESH" },
 ];
 
 function positions(t: number) {
@@ -91,7 +91,7 @@ function objective(space: Space, t: number) {
 }
 
 export const swarmScene: HoloScene = {
-  alt: "A swarm of palm-sized drones deploys from a backpack, surrounds a building, splits into teams and forms a mesh that heals itself.",
+  alt: "A swarm of drones launches together, surrounds an objective, splits into teams and flies as one mesh with no central controller.",
   extent: [2.05, 1.45],
   pitch: 0.36,
   rise: 0.2,
@@ -103,13 +103,11 @@ export const swarmScene: HoloScene = {
     for (const edge of box([-1.35, FLOOR + 0.13, 0.35], [0.22, 0.26, 0.14]))
       space.path(edge, "accent", 0.9, { width: 1.3 });
 
-    // some drones drop out; their neighbours simply link around them
-    const lost = (i: number) => stage === 3 && local > 2 && hash(i + Math.floor(t / STAGE)) < 0.05;
+    // each drone links to its two nearest neighbours
     for (let i = 0; i < COUNT; i += 3) {
-      if (lost(i)) continue;
       const near: [number, number][] = [];
       for (let j = 0; j < COUNT; j += 1) {
-        if (j === i || lost(j)) continue;
+        if (j === i) continue;
         const d = distance(drones[i], drones[j]);
         if (d < 0.5) near.push([d, j]);
       }
@@ -120,10 +118,6 @@ export const swarmScene: HoloScene = {
       });
     }
     drones.forEach((at, i) => {
-      if (lost(i)) {
-        space.brackets(at, 6, "danger", 0.9);
-        return;
-      }
       const leader = i % 17 === 0;
       drone(space, at, leader ? 0.036 : 0.022, leader ? "accent" : "bone", leader ? 1 : 0.8);
       if (leader) space.path(circle(at, 0.07, "y", 14), "accent", 0.5);
@@ -131,7 +125,6 @@ export const swarmScene: HoloScene = {
 
     if (stage === 2)
       TEAMS.forEach(([at, role]) => space.label(add(at, [0, 0.24, 0]), role, "accent", span(local, 1.4, 2), 0, -8));
-    if (stage === 3 && local > 2.2) space.label([0, 0.95, -0.7], "NODE LOST · MESH REROUTED", "danger", 0.95, 0, -10);
     space.label([0, FLOOR, 1.25], `0${stage + 1} · ${SHAPES[stage].title}`, "bone", 0.95, 0, space.small ? -16 : 8);
   },
 };
